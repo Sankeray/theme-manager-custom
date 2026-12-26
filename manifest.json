@@ -1,0 +1,7 @@
+{
+    "display_name": "美化管理 v4.7.1-localfix.7（定制版）",
+    "version": "4.7.1-localfix.7",
+    "author": "wenshui",
+    "js": "index.js",
+    "description": "支持头像库只读重连、分组与标签整理、跨角色美化头像和定制仓库更新。"
+}
