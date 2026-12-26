@@ -1,6 +1,6 @@
 # 美化管理器 · 三改测试版
 
-基于温水（wenshui）的 [SillyTavern 美化管理器](https://github.com/qishiwan16-hub/theme-manager-custom) 定制，前端基线 79ebe17。此仓库独立维护，不代表原作者发布。保留原作者署名。
+基于温水（wenshui）的 [SillyTavern 美化管理器](https://github.com/qishiwan16-hub/theme-manager-custom) 及绒兔生二改后的三改版，前端基线 79ebe17。此仓库独立维护，保留原作者署名。
 
 本仓库只提供前端扩展。已有配套后端请保留，前端和服务端安装目录不同。请勿同时加载多份同名扩展。
 
