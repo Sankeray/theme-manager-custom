@@ -1,4 +1,4 @@
-// LOCAL FIX 4.7.1-localfix.7; derived from supplied upstream 79ebe17; see LOCALFIX.txt.
+// LOCAL FIX 4.7.1-localfix.8; derived from supplied upstream 79ebe17; see LOCALFIX.txt.
 // Bounded diagnostics: collect timings and error categories, never response bodies.
 (function (global) {
     if (global.ThemeMgrDiagnostics) return;
@@ -76,7 +76,7 @@
         export: function (summary) {
             var version = getSillyTavernVersion();
             summary = Object.assign({ sillyTavernVersion: version }, summary || {});
-            var report = { sillyTavernVersion: version, format: 1, build: '4.7.1-localfix.7', started: started, exported: new Date().toISOString(), viewport: { width: global.innerWidth, height: global.innerHeight, pixelRatio: global.devicePixelRatio }, summary: summary, entries: entries.slice() };
+            var report = { sillyTavernVersion: version, format: 1, build: '4.7.1-localfix.8', started: started, exported: new Date().toISOString(), viewport: { width: global.innerWidth, height: global.innerHeight, pixelRatio: global.devicePixelRatio }, summary: summary, entries: entries.slice() };
             var url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
             var link = global.document.createElement('a'); link.href = url;
             link.download = 'theme-manager-diagnostics-' + Date.now() + '.json';
@@ -10325,7 +10325,7 @@
 })(window);
 /* END MODULE 18/29: src/avatar-image-tools.js */
 
-/* BEGIN MODULE 19/29: src/avatar-library.js | sha256:51ad5f808248595ab011a5b143aa31135635606c06a3bfe6e7a2739aea5e4d1a */
+/* BEGIN MODULE 19/29: src/avatar-library.js | sha256:34a0309d1030a4f65ca55980d3fe84e5e718908f389c29cd547818d2af8b66b4 */
 (function (global) {
     var ns = global.ThemeMgrModules = global.ThemeMgrModules || {};
     var VERSION = 1;
@@ -10379,6 +10379,7 @@
         if (normalizedStates.has(source)) return source;
         var state = createState();
         state.categories = uniqueTexts(source.categories).filter(function (name) { return !RESERVED_CATEGORIES.has(name); });
+        state.tagOrder = uniqueTexts(source.tagOrder);
         var rawMeta = dictionary(source.assetMeta);
         Object.keys(rawMeta).forEach(function (id) {
             id = clean(id);
@@ -10450,7 +10451,8 @@
         Object.keys(state.assetMeta).forEach(function (id) {
             peekMetaInState(state, id).tags.forEach(function (tag) { seen.add(tag); });
         });
-        return Array.from(seen).sort(function (a, b) { return a.localeCompare(b, 'zh-CN'); });
+        var sorted = (state.tagOrder || []).filter(function (tag) { return seen.delete(tag); });
+        return sorted.concat(Array.from(seen).sort(function (a, b) { return a.localeCompare(b, 'zh-CN'); }));
     }
     function findSeriesInState(state, avatarId) {
         avatarId = clean(avatarId);
@@ -14567,7 +14569,7 @@
 })(window);
 /* END MODULE 22/29: src/avatar-runtime.js */
 
-/* BEGIN MODULE 23/29: src/avatar-page.js | sha256:36b2b2dc9718006979c056ec88ee8424c5c6e1d28f3e1f0f7c172daa78d87927 */
+/* BEGIN MODULE 23/29: src/avatar-page.js | sha256:73d537d86192d98db87fd2b0504528552dabde8545d435e710140d034597785c */
 (function (global) {
     var ns = global.ThemeMgrModules = global.ThemeMgrModules || {};
     var STYLE_ID = 'tm-avatar-page-style';
@@ -14741,7 +14743,7 @@
             function chip(key, name) {
                 return '<button type="button" class="tm-catbtn' + (tagFilter === key ? ' on' : '') + '" data-avatar-filter-tag="' + esc(key) + '">' + esc(name) + '</button>';
             }
-            bar.innerHTML = chip('', '全部') + chip('-', '无标签') + Array.from(tags).sort(function (a,b) { return a.localeCompare(b,'zh-CN'); }).map(function (name) { return chip('+' + name, name); }).join('');
+            bar.innerHTML = chip('', '全部') + chip('-', '无标签') + library.listTags(state).filter(function (name) { return tags.has(name); }).map(function (name) { return chip('+' + name, name); }).join('');
             var active = bar.querySelector('.on');
             if (active && (active.offsetLeft < bar.scrollLeft || active.offsetLeft + active.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollLeft = active.offsetLeft - 8;
         }
@@ -14755,10 +14757,79 @@
             function choices() {
                 return names.map(function (name, i) { return '<option value="' + i + '">' + esc(name) + '（' + counts.get(name) + '）</option>'; }).join('');
             }
-            var sheet = createSheet('<div class="tm-sheet-title">管理头像标签</div><div class="tm-av-tag-tools"><div class="tm-field"><label>要整理的标签 · 全部头像分组</label><select data-tag-from>' + choices() + '</select></div><div class="tm-field"><label>合并到</label><select data-tag-to><option value="">选择保留的标签</option>' + choices() + '</select></div><button class="tm-btn tm-btn-safe" data-tag-merge>合并并去重</button><button class="tm-btn tm-btn-danger" data-tag-delete>从全库删除所选标签</button><p class="tm-hint">仅修改头像标签，保留图片、分组和美化绑定。</p></div>');
+            var sheet = createSheet('<div class="tm-sheet-title">管理头像标签</div><div class="tm-hint">全库共用顺序 · 数字表示头像数量</div><div data-tag-rows style="max-height:39vh;overflow:auto;overflow-anchor:none"></div><div class="tm-divider"></div><div class="tm-av-tag-tools"><div class="tm-field"><label>要整理的标签 · 全部头像分组</label><select data-tag-from>' + choices() + '</select></div><div class="tm-field"><label>合并到</label><select data-tag-to><option value="">选择保留的标签</option>' + choices() + '</select></div><button class="tm-btn tm-btn-safe" data-tag-merge>合并并去重</button><button class="tm-btn tm-btn-danger" data-tag-delete>从全库删除所选标签</button><p class="tm-hint">仅修改头像标签，保留图片、分组和美化绑定。</p></div>');
             var source = sheet.querySelector('[data-tag-from]'), destination = sheet.querySelector('[data-tag-to]');
             if (tagFilter && tagFilter !== '-') source.value = String(names.indexOf(tagFilter.slice(1)));
             var busy = false;
+            var rows = sheet.querySelector('[data-tag-rows]');
+            function drawRows(selected) {
+                var pos = rows.scrollTop;
+                rows.innerHTML = names.map(function (tag,i) {
+                    function action(kind, icon, label, disabled) {
+                        return '<button type="button" class="tm-btn-sm" data-tag-action="'+kind+'" aria-label="'+label+' '+esc(tag)+'" title="'+label+'"'+(disabled?' disabled':'')+'><i class="fa-solid fa-'+icon+'"></i></button>';
+                    }
+                    return '<div class="tm-cat-item" data-tag-row="'+i+'"><span class="tm-cat-name" style="overflow-wrap:anywhere">'+esc(tag)+'</span><span class="tm-cat-count">'+counts.get(tag)+'</span><span class="tm-avatar-category-actions">'+action('rename','pen','重命名')+action('up','arrow-up','上移',i===0)+action('down','arrow-down','下移',i===names.length-1)+'</span></div>';
+                }).join('');
+                rows.scrollTop = pos;
+                if (selected) {
+                    source.innerHTML = choices();
+                    source.value = String(names.indexOf(selected));
+                    destination.innerHTML = '<option value="">选择保留的标签</option>'+choices();
+                    var row = rows.children[source.selectedIndex];
+                    if (row) row.scrollIntoView({block:'nearest'});
+                }
+            }
+            drawRows();
+            rows.addEventListener('click',function(event) {
+                var btn = event.target.closest('[data-tag-action]');
+                if (!btn || busy || btn.disabled || mutationBlocked()) return;
+                var row = btn.closest('[data-tag-row]'), i = Number(row.dataset.tagRow);
+                var action = btn.dataset.tagAction, from = names[i], selected = from;
+                if (action === 'cancel') { drawRows(); return; }
+                if (action === 'rename') {
+                    drawRows();
+                    row = rows.children[i];
+                    row.innerHTML = '<input class="tm-picker-search" style="flex:1;min-width:0" aria-label="新标签名" data-tag-input><button class="tm-btn-sm" data-tag-action="save">保存</button><button class="tm-btn-sm" data-tag-action="cancel">取消</button><small role="alert"></small>';
+                    var input = row.querySelector('input');
+                    input.value = from; input.focus(); input.select();
+                    input.onkeydown = function(e) {
+                        if (e.isComposing) return;
+                        if (e.key === 'Enter' || e.key === 'Escape') {
+                            e.preventDefault(); e.stopPropagation();
+                            row.querySelector(e.key === 'Enter' ? '[data-tag-action="save"]' : '[data-tag-action="cancel"]').click();
+                        }
+                    };
+                    return;
+                }
+                var value = data(), ordered = names.slice();
+                var next = Object.assign({},value,{avatarLibrary:JSON.parse(JSON.stringify(library.ensureState(value)))});
+                if (action === 'save') {
+                    selected = row.querySelector('input').value.trim();
+                    if (selected === from) { drawRows(); return; }
+                    if (!selected || names.includes(selected)) {
+                        var error = !selected ? '标签名不能为空' : '已有同名标签，请使用合并';
+                        toast(error,true); row.style.flexWrap = 'wrap'; row.lastChild.style.width = '100%'; row.lastChild.textContent = error; return;
+                    }
+                    ordered[i] = selected;
+                    Object.values(next.avatarLibrary.assetMeta).forEach(function(meta) {
+                        meta.tags = meta.tags.map(function(tag) { return tag === from ? selected : tag; });
+                    });
+                } else {
+                    var j = i + (action === 'up' ? -1 : 1);
+                    if (j < 0 || j >= names.length) return;
+                    ordered.splice(j,0,ordered.splice(i,1)[0]);
+                }
+                next.avatarLibrary.tagOrder = ordered;
+                busy = true;
+                persist(next).then(function() {
+                    names = ordered;
+                    if (selected !== from) {
+                        counts.set(selected,counts.get(from)); counts.delete(from);
+                        if (tagFilter === '+'+from) tagFilter = '+'+selected;
+                    }
+                    drawRows(selected); render();
+                }).catch(function() { toast('标签保存失败，请重试',true); }).finally(function() { busy = false; });
+            });
             sheet.addEventListener('click', function (event) {
                 var button = event.target.closest('[data-tag-delete],[data-tag-merge]');
                 if (!button || busy || mutationBlocked()) return;
@@ -14768,6 +14839,7 @@
                 var affected = Object.keys(lib.assetMeta).filter(function (id) { return lib.assetMeta[id].tags.indexOf(from) >= 0; });
                 if (!confirmAction((to ? '将「' + from + '」合并到「' + to + '」' : '从全库删除标签「' + from + '」') + '？涉及 ' + affected.length + ' 张头像，不删除图片。')) return;
                 var next = Object.assign({}, value, { avatarLibrary: JSON.parse(JSON.stringify(lib)) });
+                next.avatarLibrary.tagOrder = names.filter(function(name) { return name !== from; });
                 affected.forEach(function (id) {
                     var record = next.avatarLibrary.assetMeta[id];
                     record.tags = Array.from(new Set(record.tags.map(function (tag) { return tag === from ? to : tag; }).filter(Boolean)));
@@ -14973,7 +15045,7 @@
         function exportBatchSelection() { var state = data(); var ids = assets.slice().sort(function (a, b) { return library.compareAssets(state, a, b, library.ensureState(state).sortMode); }).filter(function (asset) { return batchSelected.has(asset.id); }).map(function (asset) { return asset.id; }); if (!ids.length) { toast('请先选择头像', true); return Promise.resolve(false); } return runExport(function () { return transfer.exportBatch(ids); }, '正在创建并校验图片 ZIP…', '已导出 ' + ids.length + ' 张头像主图'); }
         function openAssetMenu(id) { var asset = assets.find(function (item) { return item.id === id; }); if (!asset) return Promise.reject(new Error('头像不存在')); var browsing = runtime.isManagerBrowsing && runtime.isManagerBrowsing(), caps = runtime.getCapabilities(), character = caps.character || {}, user = caps.user || {}, applyItems = browsing ? dialogItem('apply-current', 'fa-check', '用于当前调整', '保留当前目标，改用这张头像继续调整', !canMutate()) : dialogItem('apply-user', 'fa-user', '调整为 User 头像', user.reason, !canMutate() || !user.available) + dialogItem('apply-character', 'fa-address-card', '调整为当前角色头像', character.reason, !canMutate() || !character.available), overlay = createActionDialog('<div class="tm-action-dialog-title"><i class="fa-solid fa-user"></i>使用这张头像</div><div class="tm-action-dialog-list">' + (!canMutate() ? dialogItem('reconnect', 'fa-rotate', '头像库只读', '点此返回并检查连接', false) : '') + applyItems + dialogItem('view', 'fa-expand', '查看完整大图', '', false) + dialogItem('export', 'fa-download', '导出主图', '使用头像库中实际保存的主图', importing || exporting || !transfer) + '<div class="tm-action-dialog-divider"></div>' + dialogItem('manage', 'fa-sliders', '管理头像', '分类、标签、系列与删除', false, true) + '</div>'); overlay.addEventListener('click', function (event) { var button = event.target.closest('[data-avatar-dialog-action]'); if (!button || button.disabled) return; var action = button.dataset.avatarDialogAction; if (action === 'reconnect') { closeSheet(overlay); showReadOnly(); } else if (action === 'apply-current') { closeSheet(overlay); Promise.resolve(runtime.selectManagerAsset(id)).then(function () { if (closeManager() === false) runtime.resumeEditFromManager(); }).catch(function (error) { setNotice(error.message || '无法使用这张头像', 'error'); }); } else if (action === 'apply-user' || action === 'apply-character') beginEdit(action === 'apply-user' ? 'user' : 'character', id, overlay); else if (action === 'view') { closeSheet(overlay); viewAsset(id).catch(function (error) { setNotice(error.message, 'error'); }); } else if (action === 'export') { closeSheet(overlay); exportAsset(id).catch(function () {}); } else if (action === 'manage') { closeSheet(overlay); openManageSheet(id); } }); return Promise.resolve(overlay); }
         function pickerSummary(icon, title, value, action) { return '<button type="button" class="tm-picker-trigger" data-avatar-manage="' + action + '"><span class="tm-picker-trigger-icon"><i class="fa-solid ' + icon + '"></i></span><span class="tm-picker-trigger-copy"><strong>' + esc(title) + '</strong><small>' + esc(value || '未设置') + '</small></span><i class="fa-solid fa-chevron-right tm-picker-trigger-chevron"></i></button>'; }
-        function openManageSheet(id) { var asset = assets.find(function (item) { return item.id === id; }); if (!asset) return; var state = data(), meta = library.peekMeta(state, id), series = library.findSeries(state, id); store.getThumbnail(id).then(function (src) { var sheet = createSheet('<div class="tm-sheet-title"><i class="fa-solid fa-sliders"></i>管理头像</div><div class="tm-avatar-manage-summary"><img class="tm-avatar-manage-thumb" src="' + esc(src) + '" alt=""><span><strong>头像资源</strong><small>只整理关系与标注，不修改图片</small></span></div>' + pickerSummary('fa-folder', '分类', meta.category || '无分类', 'category') + pickerSummary('fa-tags', '标签', meta.tags.join('、') || '无标签', 'tags') + pickerSummary('fa-layer-group', '系列', series ? series.name : '未加入系列', 'series') + '<div class="tm-divider"></div><button class="tm-btn tm-btn-danger" data-avatar-manage="delete" style="width:100%"><i class="fa-solid fa-trash"></i> 删除头像</button>'); sheet.addEventListener('click', function (event) { var button = event.target.closest('[data-avatar-manage]'); if (!button) return; var action = button.dataset.avatarManage; if (action === 'category') openCategoryPicker({ categories: library.ensureState(data()).categories, selected: library.peekMeta(data(), id).category, allowClear: true, title: '选择头像分类', onSelect: function (value) { var next = data(); library.ensureMeta(next, id).category = value; persist(next).then(function () { closeSheet(sheet); render(); openManageSheet(id); }); } }); else if (action === 'tags') openTagPicker({ knownTags: library.listTags(data()), selectedTags: library.peekMeta(data(), id).tags, allowClear: true, title: '管理头像标签', onApply: function (values) { var next = data(); library.ensureMeta(next, id).tags = values; persist(next).then(function () { closeSheet(sheet); render(); openManageSheet(id); }); } }); else if (action === 'series') { closeSheet(sheet); var owner = library.findSeries(data(), id); if (owner) openSeriesManageSheet(owner.id); else openJoinSeriesSheet(id); } else if (action === 'delete') deleteAvatar(id, sheet); }); }); }
+        function openManageSheet(id) { var asset = assets.find(function (item) { return item.id === id; }); if (!asset) return; var state = data(), meta = library.peekMeta(state, id), series = library.findSeries(state, id); store.getThumbnail(id).then(function (src) { var sheet = createSheet('<div class="tm-sheet-title"><i class="fa-solid fa-sliders"></i>管理头像</div><div class="tm-avatar-manage-summary"><img class="tm-avatar-manage-thumb" src="' + esc(src) + '" alt=""><span><strong>头像资源</strong><small>只整理关系与标注，不修改图片</small></span></div>' + pickerSummary('fa-folder', '分类', meta.category || '无分类', 'category') + pickerSummary('fa-tags', '标签', meta.tags.join('、') || '无标签', 'tags') + pickerSummary('fa-layer-group', '系列', series ? series.name : '未加入系列', 'series') + '<div class="tm-divider"></div><button class="tm-btn tm-btn-danger" data-avatar-manage="delete" style="width:100%"><i class="fa-solid fa-trash"></i> 删除头像</button>'); sheet.addEventListener('click', function (event) { var button = event.target.closest('[data-avatar-manage]'); if (!button) return; var action = button.dataset.avatarManage; if (action === 'category') openCategoryPicker({ categories: library.ensureState(data()).categories, selected: library.peekMeta(data(), id).category, allowClear: true, title: '选择头像分类', onSelect: function (value) { var next = data(); library.ensureMeta(next, id).category = value; persist(next).then(function () { closeSheet(sheet); render(); openManageSheet(id); }); } }); else if (action === 'tags') openTagPicker({ preserveTagOrder: true, knownTags: library.listTags(data()), selectedTags: library.peekMeta(data(), id).tags, allowClear: true, title: '管理头像标签', onApply: function (values) { var next = data(); library.ensureMeta(next, id).tags = values; persist(next).then(function () { closeSheet(sheet); render(); openManageSheet(id); }); } }); else if (action === 'series') { closeSheet(sheet); var owner = library.findSeries(data(), id); if (owner) openSeriesManageSheet(owner.id); else openJoinSeriesSheet(id); } else if (action === 'delete') deleteAvatar(id, sheet); }); }); }
         function deleteAvatar(id, sheet) { if (mutationBlocked() || !confirmAction('确定删除这张头像吗？使用它的绑定会同时清理。')) return; runtime.deleteAsset(id).then(function () { var state = data(); library.removeAssetReferences(state, id); return persist(state); }).then(function () { if (sheet) closeSheet(sheet); toast('已删除头像并清理相关绑定'); return refresh(); }).catch(function (error) { setNotice('删除失败：' + error.message, 'error'); }); }
         function normalizeSeriesContainer(container) {
             if (!container || !container.parentNode) return;
@@ -15107,7 +15179,7 @@
         }
         function createSeriesFromSelection() { var state = data(), sorted = assets.slice().sort(function (a, b) { return library.compareAssets(state, a, b, library.ensureState(state).sortMode); }), ids = sorted.filter(function (asset) { return batchSelected.has(asset.id); }).map(function (asset) { return asset.id; }); if (!ids.length) { toast('请先选择头像', true); return; } if (ids.length === 1) { openJoinSeriesSheet(ids[0]); return; } if (ids.some(function (id) { return !!library.findSeries(state, id); })) { toast('所选头像中已有系列成员，请先移出原系列', true); return; } var sheet = createSheet('<div class="tm-sheet-title"><i class="fa-solid fa-layer-group"></i>创建头像系列</div><div class="tm-field"><label>系列名称</label><input type="text" data-avatar-new-series maxlength="80" placeholder="例如：情侣头像"></div><div class="tm-hint">成员顺序按当前显示顺序保存，之后可在系列管理中调整。</div><div class="tm-edit-foot"><button class="tm-btn tm-btn-outline" data-avatar-series-cancel>取消</button><button class="tm-btn tm-btn-safe" data-avatar-series-create>创建系列</button></div>'); sheet.querySelector('[data-avatar-series-cancel]').addEventListener('click', function () { closeSheet(sheet); }); sheet.querySelector('[data-avatar-series-create]').addEventListener('click', function () { var name = sheet.querySelector('[data-avatar-new-series]').value.trim(), next = data(), result = library.createSeries(next, name, ids); if (!result.ok) { toast(name ? '无法创建系列' : '请输入系列名称', true); return; } persist(next, '已创建系列').then(function () { closeSheet(sheet); batchSelected.clear(); batchMode = false; render(); }); }); }
         function applyBatchCategory() { if (!batchSelected.size) { toast('请先选择头像', true); return; } openCategoryPicker({ categories: library.ensureState(data()).categories, allowClear: true, title: '批量设置分类', onSelect: function (value) { var state = data(); batchSelected.forEach(function (id) { library.ensureMeta(state, id).category = value; }); persist(state, '已批量更新分类').then(render); } }); }
-        function applyBatchTags() { if (!batchSelected.size) { toast('请先选择头像', true); return; } openTagPicker({ knownTags: library.listTags(data()), requireSelection: true, title: '批量添加标签', onApply: function (values) { var state = data(); batchSelected.forEach(function (id) { var meta = library.ensureMeta(state, id); meta.tags = Array.from(new Set(meta.tags.concat(values))); }); persist(state, '已批量添加标签').then(render); } }); }
+        function applyBatchTags() { if (!batchSelected.size) { toast('请先选择头像', true); return; } openTagPicker({ preserveTagOrder: true, knownTags: library.listTags(data()), requireSelection: true, title: '批量添加标签', onApply: function (values) { var state = data(); batchSelected.forEach(function (id) { var meta = library.ensureMeta(state, id); meta.tags = Array.from(new Set(meta.tags.concat(values))); }); persist(state, '已批量添加标签').then(render); } }); }
         function handleClick(event) {
             if (event.target.closest('[data-avatar-reconnect]')) { reconnectLibrary(); return; }
             var retry = event.target.closest('[data-avatar-retry]');
@@ -17283,7 +17355,7 @@
     ns.themeRandom = { normalizeScope: scope, normalize: preferences, pool: pool, choose: choose };
 })(window);
 
-/* BEGIN MODULE 29/29: src/ui-main.js | sha256:253cb89a7a091f1488796b22e1a2211b7be11092546b0d23a840d9dec6cbe08c */
+/* BEGIN MODULE 29/29: src/ui-main.js | sha256:cd707b0a7b42479f88194e05cbb31556f5211594b355a641fdec4b34154ebdb0 */
 // ST美化管理主界面与控制器 v4.0
 // 基于穿搭管理 v14.5b 架构，对接 ST 真实主题 API
 // 功能：读取ST主题列表、一键切换、预览截图、分类标签、收藏、排序、批量操作
@@ -22693,7 +22765,7 @@
         var selectedTags = Array.isArray(options.selectedTags) ? options.selectedTags.slice() : [];
         var selected = new Set(selectedTags.map(function (tag) { return String(tag || '').trim(); }).filter(Boolean));
         selected.forEach(function (tag) { if (knownTags.indexOf(tag) === -1) knownTags.push(tag); });
-        knownTags.sort(function (a, b) { return a.localeCompare(b, 'zh-CN'); });
+        if (!options.preserveTagOrder) knownTags.sort(function (a, b) { return a.localeCompare(b, 'zh-CN'); });
         var sheet = createSheet([
             '<div class="tm-sheet-title"><i class="fa-solid fa-tags"></i>' + esc(options.title || '管理标签') + '</div>',
             options.hint ? '<div class="tm-hint tm-picker-hint">' + esc(options.hint) + '</div>' : '',
@@ -22725,7 +22797,7 @@
             selected.add(tag);
             if (knownTags.indexOf(tag) === -1) {
                 knownTags.push(tag);
-                knownTags.sort(function (a, b) { return a.localeCompare(b, 'zh-CN'); });
+                if (!options.preserveTagOrder) knownTags.sort(function (a, b) { return a.localeCompare(b, 'zh-CN'); });
             }
             input.value = '';
             search.value = '';
@@ -26641,7 +26713,7 @@
 
 /* Theme Manager single-file startup */
 (function () {
-    var TM_VERSION = "4.7.1-localfix.7";
+    var TM_VERSION = "4.7.1-localfix.8";
 
     async function start() {
         var modules = window.ThemeMgrModules || {};
