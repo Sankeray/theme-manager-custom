@@ -1,4 +1,4 @@
-// LOCAL FIX 4.7.1-localfix.8; derived from supplied upstream 79ebe17; see LOCALFIX.txt.
+// LOCAL FIX 4.7.1-localfix.9; derived from supplied upstream 79ebe17; see LOCALFIX.txt.
 // Bounded diagnostics: collect timings and error categories, never response bodies.
 (function (global) {
     if (global.ThemeMgrDiagnostics) return;
@@ -76,7 +76,7 @@
         export: function (summary) {
             var version = getSillyTavernVersion();
             summary = Object.assign({ sillyTavernVersion: version }, summary || {});
-            var report = { sillyTavernVersion: version, format: 1, build: '4.7.1-localfix.8', started: started, exported: new Date().toISOString(), viewport: { width: global.innerWidth, height: global.innerHeight, pixelRatio: global.devicePixelRatio }, summary: summary, entries: entries.slice() };
+            var report = { sillyTavernVersion: version, format: 1, build: '4.7.1-localfix.9', started: started, exported: new Date().toISOString(), viewport: { width: global.innerWidth, height: global.innerHeight, pixelRatio: global.devicePixelRatio }, summary: summary, entries: entries.slice() };
             var url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
             var link = global.document.createElement('a'); link.href = url;
             link.download = 'theme-manager-diagnostics-' + Date.now() + '.json';
@@ -14569,7 +14569,7 @@
 })(window);
 /* END MODULE 22/29: src/avatar-runtime.js */
 
-/* BEGIN MODULE 23/29: src/avatar-page.js | sha256:73d537d86192d98db87fd2b0504528552dabde8545d435e710140d034597785c */
+/* BEGIN MODULE 23/29: src/avatar-page.js | sha256:0f20fadd29e3e25170eb86a863c3dce13894c90832b3438aa4d2394a54e43e3c */
 (function (global) {
     var ns = global.ThemeMgrModules = global.ThemeMgrModules || {};
     var STYLE_ID = 'tm-avatar-page-style';
@@ -14595,7 +14595,8 @@
         '.tm-avatar-card-active,.tm-avatar-card-check{position:absolute;right:7px;top:7px;z-index:2;width:23px;height:23px;place-items:center;border-radius:50%;background:rgba(0,0,0,.52);color:#fff;border:1px solid rgba(255,255,255,.55);pointer-events:none}.tm-avatar-card-active{display:grid;font-size:.68em}.tm-avatar-card-check{display:none}.tm-avatar-page.is-batch .tm-avatar-card-active{display:none}.tm-avatar-page.is-batch .tm-avatar-card-check{display:grid}.tm-avatar-page-card.is-active{border-color:var(--SmartThemeQuoteColor,#7c6daf)}.tm-avatar-page-card.batch-sel{border-color:var(--SmartThemeQuoteColor,#7c6daf)}.tm-avatar-page-card.batch-sel .tm-avatar-card-check{background:var(--SmartThemeQuoteColor,#7c6daf)}',
         '.tm-avatar-page-loading,.tm-avatar-page-empty{grid-column:1/-1;align-self:center;justify-self:center;text-align:center}.tm-avatar-page-loading{padding:24px 16px;opacity:.55}.tm-avatar-page-empty{padding:18px 12px;font-size:.78em;opacity:.48}',
         '.tm-avatar-series-inline{grid-column:span var(--tm-avatar-series-size,2);min-width:0;display:grid;grid-template-columns:repeat(var(--tm-avatar-series-size,2),minmax(0,1fr));gap:9px}.tm-avatar-series-block{grid-column:1/-1;min-width:0;position:relative;overflow:hidden}.tm-avatar-series-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--tm-avatar-series-cols,3) - 1)*9px)/var(--tm-avatar-series-cols,3));gap:9px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y!important}.tm-avatar-series-track::-webkit-scrollbar{display:none}.tm-avatar-series-block.is-expanded{overflow:visible}.tm-avatar-series-block.is-expanded .tm-avatar-series-track{grid-auto-flow:row;grid-auto-columns:initial;grid-template-columns:repeat(var(--tm-avatar-series-cols,3),minmax(0,1fr));overflow:visible}',
-        '.tm-avatar-series-controls{position:absolute;right:6px;top:6px;z-index:4;display:flex;align-items:center;gap:4px;opacity:0;visibility:hidden;transform:translateY(-3px);transition:.18s;pointer-events:none}.tm-avatar-series-block.is-interacting .tm-avatar-series-controls,.tm-avatar-series-controls:focus-within{opacity:1;visibility:visible;transform:none;pointer-events:auto}.tm-avatar-series-control{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:0!important;line-height:1!important;border:1px solid rgba(255,255,255,.28);border-radius:9px;background:rgba(0,0,0,.58);color:#fff;cursor:pointer}.tm-avatar-series-control>i{display:block!important;width:1em!important;height:1em!important;margin:0!important;padding:0!important;line-height:1!important;text-align:center!important;vertical-align:0!important}.tm-avatar-series-control>i::before{display:block;line-height:1}',
+            '.tm-av-series-head{display:flex;gap:6px;align-items:center;padding:5px 0;min-width:0}.tm-av-series-head span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:.86em;font-weight:600}.tm-av-series-head small{opacity:.78;font-size:.73em}.tm-av-series-head .tm-btn-sm{min-height:34px;min-width:34px;padding:4px 7px;white-space:nowrap}.tm-avatar-series-block .tm-avatar-series-track{grid-auto-columns:calc((100% - (var(--tm-avatar-series-cols,3) - 1)*9px)/var(--tm-avatar-series-cols,3))}.tm-avatar-series-block.is-expanded .tm-avatar-series-track{grid-auto-flow:row;grid-template-columns:repeat(var(--tm-avatar-series-cols,3),minmax(0,1fr));overflow:visible}',
+            '.tm-av-order{max-height:46vh;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain}.tm-av-order>*,[data-tag-rows]>*{flex-shrink:0!important;position:relative}.tm-av-order .tm-series-member-row,.tm-av-order .tm-cat-item,[data-tag-rows] .tm-cat-item{padding:6px 4px;gap:5px}.tm-av-order .tm-cat-name,[data-tag-rows] .tm-cat-name{min-width:0;overflow-wrap:anywhere}.tm-av-order img{width:42px;height:42px;object-fit:cover;border-radius:7px}.tm-av-grip{cursor:grab;touch-action:none!important;user-select:none!important;display:grid;place-items:center;width:32px;min-height:40px;flex:none;color:inherit;background:transparent;border:0;font-size:16px;padding:0}.tm-av-grip i{pointer-events:none}.tm-av-moving{z-index:5;box-shadow:0 3px 14px #0004;background:var(--tm-card-bg,#777)!important;outline:2px solid currentColor}.tm-av-order .tm-btn-sm{width:30px;min-width:30px;padding:0;height:32px}.tm-av-order .tm-avatar-category-actions{gap:2px}@media(max-width:430px){.tm-avatar-series-block .tm-avatar-series-track{grid-auto-columns:calc((100% - (var(--tm-avatar-series-cols,3) - 1)*7px)/var(--tm-avatar-series-cols,3))}}',
         '.tm-avatar-manage-summary{display:flex;align-items:center;gap:10px;margin-bottom:10px}.tm-avatar-manage-thumb{width:54px;height:54px;border-radius:10px;object-fit:cover;background:rgba(127,127,127,.1)}.tm-avatar-manage-summary>span{display:flex;min-width:0;flex-direction:column;gap:3px}.tm-avatar-manage-summary small{opacity:.5}.tm-avatar-category-actions{display:flex;gap:4px}.tm-avatar-category-actions button{width:30px;height:30px;padding:0}',
         '@media(max-width:430px){.tm-avatar-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:10px}.tm-avatar-page-notice{margin:8px 10px 0}.tm-avatar-series-track{gap:7px;grid-auto-columns:calc((100% - (var(--tm-avatar-series-cols,3) - 1)*7px)/var(--tm-avatar-series-cols,3))}}'
     ].join(''); }
@@ -14610,7 +14611,7 @@
         var loadUiData = options.loadUiData || function () { return {}; }, saveUiData = options.saveUiData || function () {}, onImportingChange = options.onImportingChange || function () {}, onImportStateChange = options.onImportStateChange || function () {}, onExportingChange = options.onExportingChange || function () {}, onBatchModeChange = options.onBatchModeChange || function () {}, toast = options.toast || function () {};
         var confirmAction = options.confirm || global.confirm, logger = options.console || global.console || { error: function () {} };
         var mounted = false, root = null, fileInput = null, gridLoader = null, resizeObserver = null, assets = [], refreshToken = 0, importing = false, exporting = false;
-        var searchOpen = false, sortOpen = false, query = '', category = '__all__', tagFilter = '', batchMode = false, batchSelected = new Set(), batchDeleting = false, expandedSeriesId = '', railTimers = new Map(), lastColumnCount = 0, activeAvatarIds = [];
+        var searchOpen = false, sortOpen = false, query = '', category = '__all__', tagFilter = '', batchMode = false, batchSelected = new Set(), batchDeleting = false, expandedSeriesId = '',  lastColumnCount = 0, activeAvatarIds = [];
         var importTask = { phase: 'idle', total: 0, processed: 0, success: 0, failed: 0, failures: [], startedAt: '', completedAt: '', error: '' };
         function data() { var value = loadUiData(); library.ensureState(value); return value; }
         function reportError(stage, error, file) { if (logger && typeof logger.error === 'function') logger.error('[Theme Manager][Avatar] ' + stage, { file: file && file.name, error: error, cause: error && error.cause }); }
@@ -14725,7 +14726,106 @@
         function countGridTracks(value) { value = String(value || '').trim(); if (/^repeat\(\s*auto-(?:fill|fit)/i.test(value)) return 0; var repeat = value.match(/^repeat\(\s*(\d+)/i); if (repeat) return Number(repeat[1]); var depth = 0, count = 0, token = false; value.split('').forEach(function (character) { if (/\s/.test(character) && depth === 0) { if (token) { count += 1; token = false; } return; } token = true; if (character === '(') depth += 1; else if (character === ')' && depth > 0) depth -= 1; }); return count + (token ? 1 : 0); }
         function columns() { var grid = root && root.querySelector('[data-avatar-grid]'), width = grid && grid.clientWidth || 0; if (grid && typeof global.getComputedStyle === 'function') { var template = global.getComputedStyle(grid).gridTemplateColumns, actual = template && template !== 'none' ? countGridTracks(template) : 0; if (actual > 0) return actual; } if (width <= 430) return 3; return Math.max(1, Math.floor((Math.max(112, width - 24) + 9) / 121)); }
         function matchingAssets(state) { var lowered = query.toLocaleLowerCase(), mode = library.ensureState(state).sortMode; var sorted = assets.filter(function (asset) { var meta = library.peekMeta(state, asset.id); if (category !== '__all__' && (category === '__uncategorized__' ? !!meta.category : meta.category !== category)) return false; if (tagFilter === '-' ? meta.tags.length : tagFilter && meta.tags.indexOf(tagFilter.slice(1)) < 0) return false; if (!lowered) return true; var series = library.findSeries(state, asset.id); return [meta.category].concat(meta.tags, series ? [series.name] : []).some(function (text) { return String(text || '').toLocaleLowerCase().indexOf(lowered) !== -1; }); }).sort(function (a, b) { return library.compareAssets(state, a, b, mode); }); var stableIndex = new Map(sorted.map(function (asset, index) { return [asset.id, index]; })); return sorted.sort(function (a, b) { var priority = activeRank(a.id) - activeRank(b.id); return priority || stableIndex.get(a.id) - stableIndex.get(b.id); }); }
-        function layoutHtml(state, list, count) { var byId = Object.create(null), emitted = new Set(), chunks = []; list.forEach(function (item) { byId[item.id] = item; }); list.forEach(function (asset) { if (emitted.has(asset.id)) return; var group = library.findSeries(state, asset.id), members = group ? group.members.map(function (id) { return byId[id]; }).filter(Boolean) : []; if (!group || members.length < 2) { emitted.add(asset.id); chunks.push(cardHtml(asset)); return; } members.forEach(function (item) { emitted.add(item.id); }); members.sort(function (a, b) { var priority = activeRank(a.id) - activeRank(b.id); return priority || group.members.indexOf(a.id) - group.members.indexOf(b.id); }); if (members.length <= count) { chunks.push('<section class="tm-avatar-series-inline" data-avatar-series-id="' + esc(group.id) + '" style="--tm-avatar-series-size:' + members.length + '">' + members.map(cardHtml).join('') + '</section>'); return; } var expanded = expandedSeriesId === group.id; chunks.push('<section class="tm-avatar-series-block' + (expanded ? ' is-expanded' : '') + '" data-avatar-series-id="' + esc(group.id) + '" style="--tm-avatar-series-cols:' + count + '"><div class="tm-avatar-series-track">' + members.map(cardHtml).join('') + '</div><div class="tm-avatar-series-controls"><button type="button" class="tm-avatar-series-control" data-avatar-series-manage="' + esc(group.id) + '" title="管理系列" aria-label="管理系列"><i class="fa-solid fa-sliders"></i></button><button type="button" class="tm-avatar-series-control" data-avatar-series-toggle="' + esc(group.id) + '" title="' + (expanded ? '收起系列' : '展开系列') + '" aria-label="' + (expanded ? '收起系列' : '展开系列') + '" aria-expanded="' + (expanded ? 'true' : 'false') + '"><i class="fa-solid ' + (expanded ? 'fa-compress' : 'fa-expand') + '"></i></button></div></section>'); }); return chunks.join(''); }
+        var filterKey = '';
+        function layoutHtml(state, list, count) {
+            var key = JSON.stringify([category,tagFilter,query,batchMode]);
+            if (key !== filterKey) { filterKey = key; expandedSeriesId = ''; }
+            var matched = new Set(list.map(function(a){return a.id;}));
+            var all = new Map(assets.map(function(a){return [a.id,a];}));
+            var seen = new Set(), chunks = [];
+            list.forEach(function(asset) {
+                var group = library.findSeries(state,asset.id);
+                if (!group) { chunks.push(cardHtml(asset)); return; }
+                if (seen.has(group.id)) return;
+                seen.add(group.id);
+                var full = group.members.map(function(id){return all.get(id);}).filter(Boolean);
+                var hits = full.filter(function(a){return matched.has(a.id);});
+                var partial = hits.length !== full.length;
+                var open = expandedSeriesId === group.id;
+                var expandable = hits.length > count || (partial && !batchMode);
+                var label = open ? '收起' : '展开全部';
+                var id = esc(group.id);
+                var members = open && !batchMode ? full : hits;
+                var info = (partial ? '匹配 '+hits.length+' / ' : '')+'共 '+full.length+' 张';
+                chunks.push('<section class="tm-avatar-series-block'+(open?' is-expanded':'')+'" data-avatar-series-id="'+id+'" style="--tm-avatar-series-cols:'+count+'">'+
+                    '<div class="tm-av-series-head"><span title="'+esc(group.name)+'">'+esc(group.name)+'</span><small>'+info+'</small>'+
+                    (expandable ? '<button type="button" class="tm-btn-sm" data-avatar-series-toggle="'+id+'" aria-expanded="'+open+'">'+(batchMode && !open ? '展开匹配' : label)+' <i class="fa-solid fa-chevron-'+(open?'up':'down')+'"></i></button>' : '')+
+                    '<button type="button" class="tm-btn-sm" data-avatar-series-manage="'+id+'" aria-label="管理系列"><i class="fa-solid fa-sliders"></i></button></div>'+
+                    '<div class="tm-avatar-series-track">'+members.map(cardHtml).join('')+'</div></section>');
+            });
+            return chunks.join('');
+        }
+        function toggleSeriesExpanded(button) {
+            var id = button.dataset.avatarSeriesToggle, grid = root.querySelector('[data-avatar-grid]');
+            var top = button.getBoundingClientRect().top;
+            expandedSeriesId = expandedSeriesId === id ? '' : id;
+            render();
+            var next = Array.from(grid.querySelectorAll('[data-avatar-series-toggle]')).find(function(el){return el.dataset.avatarSeriesToggle === id;});
+            if (next) {
+                grid.scrollTop += next.getBoundingClientRect().top - top;
+                next.focus({preventScroll:true});
+            }
+        }
+        function grip() {
+            return '<button type="button" class="tm-av-grip" aria-label="拖动排序" title="拖动排序"><i class="fa-solid fa-grip-vertical"></i></button>';
+        }
+        function sortable(box, move, locked) {
+            var drag;
+            function tick() {
+                if (!drag) return;
+                if (!box.isConnected || !drag.row.isConnected) return stop(false);
+                var rect = box.getBoundingClientRect(), y = drag.y;
+                var top = Math.max(0,rect.top), bottom = Math.min(global.innerHeight,rect.bottom);
+                var edge = Math.min(42,(bottom-top)/4);
+                var speed = Math.max(-12,Math.min(12, (y < top+edge ? y-top-edge : y>bottom-edge ? y-bottom+edge : 0)*.38));
+                if (speed) box.scrollTop += speed;
+                var delta = y - drag.start + box.scrollTop - drag.scroll;
+                var center = drag.center + delta, target = 0;
+                drag.positions.forEach(function(mid,i){if (i!==drag.index && center>mid) target++;});
+                if (target !== drag.target) {
+                    drag.target = target;
+                    drag.rows.forEach(function(item,i) {
+                        if (i === drag.index) return;
+                        var shift = i > drag.index && i <= target ? -drag.step : i < drag.index && i >= target ? drag.step : 0;
+                        item.style.transform = shift ? 'translateY('+shift+'px)' : '';
+                    });
+                }
+                drag.row.style.transform = 'translateY('+delta+'px)';
+                drag.frame = global.requestAnimationFrame(tick);
+            }
+            function stop(commit) {
+                var d = drag;
+                if (!d) return;
+                drag = null;
+                global.cancelAnimationFrame(d.frame);
+                d.rows.forEach(function(r){r.style.transform='';});
+                d.row.classList.remove('tm-av-moving');
+                if (box.hasPointerCapture(d.id)) box.releasePointerCapture(d.id);
+                if (commit && d.index!==d.target && box.isConnected && !mutationBlocked()) move(d.index,d.target);
+            }
+            box.addEventListener('pointerdown',function(e) {
+                var handle = e.target.closest('.tm-av-grip');
+                if (!handle || drag || e.button!==0 || !e.isPrimary || locked() || mutationBlocked()) return;
+                e.preventDefault(); e.stopPropagation();
+                var rows = Array.from(box.children), row = handle.parentNode, i=rows.indexOf(row);
+                if (i<0 || rows.length<2) return;
+                var positions = rows.map(function(item){var r=item.getBoundingClientRect();return r.top+r.height/2;});
+                box.setPointerCapture(e.pointerId);
+                drag = {id:e.pointerId,rows:rows,row:row,index:i,target:i,start:e.clientY,y:e.clientY,scroll:box.scrollTop,
+                    positions:positions,center:positions[i],step:row.getBoundingClientRect().height+rows[1].getBoundingClientRect().top-rows[0].getBoundingClientRect().bottom};
+                row.classList.add('tm-av-moving');
+                tick();
+            });
+            box.addEventListener('pointermove',function(e){if(drag && e.pointerId===drag.id)drag.y=e.clientY;});
+            box.addEventListener('pointerup',function(e){
+                if (!drag || e.pointerId!==drag.id) return;
+                drag.y=e.clientY; global.cancelAnimationFrame(drag.frame); tick(); stop(true);
+            });
+            ['pointercancel','lostpointercapture'].forEach(function(name){
+                box.addEventListener(name,function(e){if(drag && drag.id===e.pointerId)stop(false);});
+            });
+        }
+
         function setupGridLoader() { if (gridLoader) gridLoader.disconnect(); var grid = root.querySelector('[data-avatar-grid]'); gridLoader = imageLoaderApi.createImageLoader({ root: grid, rootMargin: '320px 0px', maxConcurrent: 4, resolveSource: function (id) { return store.getThumbnail(id); } }); gridLoader.observe(grid.querySelectorAll('.tm-avatar-page-thumb')); }
         function renderCategoryBar(state) { var bar = root.querySelector('[data-avatar-catbar]'), categories = library.ensureState(state).categories; bar.innerHTML = [{ key: '__all__', label: '全部' }, { key: '__uncategorized__', label: '未分类' }].concat(categories.map(function (name) { return { key: name, label: name }; })).map(function (item) { return '<button class="tm-catbtn' + (category === item.key ? ' on' : '') + '" data-avatar-category="' + esc(item.key) + '">' + esc(item.label) + '</button>'; }).join(''); }
         function renderTagBar(state) {
@@ -14757,7 +14857,7 @@
             function choices() {
                 return names.map(function (name, i) { return '<option value="' + i + '">' + esc(name) + '（' + counts.get(name) + '）</option>'; }).join('');
             }
-            var sheet = createSheet('<div class="tm-sheet-title">管理头像标签</div><div class="tm-hint">全库共用顺序 · 数字表示头像数量</div><div data-tag-rows style="max-height:39vh;overflow:auto;overflow-anchor:none"></div><div class="tm-divider"></div><div class="tm-av-tag-tools"><div class="tm-field"><label>要整理的标签 · 全部头像分组</label><select data-tag-from>' + choices() + '</select></div><div class="tm-field"><label>合并到</label><select data-tag-to><option value="">选择保留的标签</option>' + choices() + '</select></div><button class="tm-btn tm-btn-safe" data-tag-merge>合并并去重</button><button class="tm-btn tm-btn-danger" data-tag-delete>从全库删除所选标签</button><p class="tm-hint">仅修改头像标签，保留图片、分组和美化绑定。</p></div>');
+            var sheet = createSheet('<div class="tm-sheet-title">管理头像标签</div><div class="tm-hint">拖动左侧手柄排序 · 全库共用顺序</div><div data-tag-rows style="max-height:39vh;overflow:auto;overflow-anchor:none"></div><div class="tm-divider"></div><div class="tm-av-tag-tools"><div class="tm-field"><label>要整理的标签 · 全部头像分组</label><select data-tag-from>' + choices() + '</select></div><div class="tm-field"><label>合并到</label><select data-tag-to><option value="">选择保留的标签</option>' + choices() + '</select></div><button class="tm-btn tm-btn-safe" data-tag-merge>合并并去重</button><button class="tm-btn tm-btn-danger" data-tag-delete>从全库删除所选标签</button><p class="tm-hint">仅修改头像标签，保留图片、分组和美化绑定。</p></div>');
             var source = sheet.querySelector('[data-tag-from]'), destination = sheet.querySelector('[data-tag-to]');
             if (tagFilter && tagFilter !== '-') source.value = String(names.indexOf(tagFilter.slice(1)));
             var busy = false;
@@ -14768,7 +14868,7 @@
                     function action(kind, icon, label, disabled) {
                         return '<button type="button" class="tm-btn-sm" data-tag-action="'+kind+'" aria-label="'+label+' '+esc(tag)+'" title="'+label+'"'+(disabled?' disabled':'')+'><i class="fa-solid fa-'+icon+'"></i></button>';
                     }
-                    return '<div class="tm-cat-item" data-tag-row="'+i+'"><span class="tm-cat-name" style="overflow-wrap:anywhere">'+esc(tag)+'</span><span class="tm-cat-count">'+counts.get(tag)+'</span><span class="tm-avatar-category-actions">'+action('rename','pen','重命名')+action('up','arrow-up','上移',i===0)+action('down','arrow-down','下移',i===names.length-1)+'</span></div>';
+                    return '<div class="tm-cat-item" data-tag-row="'+i+'">' + grip() + '<span class="tm-cat-name" style="overflow-wrap:anywhere">'+esc(tag)+'</span><span class="tm-cat-count">'+counts.get(tag)+'</span><span class="tm-avatar-category-actions">'+action('rename','pen','重命名')+action('up','arrow-up','上移',i===0)+action('down','arrow-down','下移',i===names.length-1)+'</span></div>';
                 }).join('');
                 rows.scrollTop = pos;
                 if (selected) {
@@ -14780,6 +14880,15 @@
                 }
             }
             drawRows();
+            sortable(rows,function(i,j) {
+                var value=data(), ordered=names.slice(), selected=ordered[i];
+                ordered.splice(j,0,ordered.splice(i,1)[0]);
+                var next=Object.assign({},value,{avatarLibrary:JSON.parse(JSON.stringify(library.ensureState(value)))});
+                next.avatarLibrary.tagOrder=ordered;
+                busy=true;
+                persist(next).then(function(){names=ordered;drawRows(selected);render();})
+                    .catch(function(){toast('标签保存失败，请重试',true);}).finally(function(){busy=false;});
+            },function(){return busy || rows.querySelector('[data-tag-input]');});
             rows.addEventListener('click',function(event) {
                 var btn = event.target.closest('[data-tag-action]');
                 if (!btn || busy || btn.disabled || mutationBlocked()) return;
@@ -14855,29 +14964,29 @@
         function syncBatchCard(card) { if (!card) return; var selected = batchSelected.has(card.dataset.avatarId); card.classList.toggle('batch-sel', selected); var icon = card.querySelector('.tm-avatar-card-check i'); if (icon) { icon.classList.toggle('fa-check', selected); icon.classList.toggle('fa-plus', !selected); } }
         function syncRenderedBatchCards() { if (!root) return; root.querySelectorAll('.tm-avatar-page-card').forEach(syncBatchCard); updateBatchCount(); }
         function renderBatch() { var area = root.querySelector('[data-avatar-batch-area]'); root.classList.toggle('is-batch', batchMode); onBatchModeChange(batchMode); if (!batchMode) { area.innerHTML = ''; area.style.display = 'none'; return; } area.style.display = ''; if (!area.querySelector('[data-avatar-batch-count]')) area.innerHTML = '<div class="tm-batch-bar"><span class="tm-batch-info">已选 <b data-avatar-batch-count>0</b> 个</span><div class="tm-batch-divider"></div><div class="tm-batch-acts"><button class="tm-batch-btn" data-avatar-batch="all">全选</button><button class="tm-batch-btn" data-avatar-batch="none">取消</button><button class="tm-batch-btn" data-avatar-batch="category"><i class="fa-solid fa-folder"></i> 分类</button><button class="tm-batch-btn" data-avatar-batch="tags"><i class="fa-solid fa-tag"></i> 标签</button><button class="tm-batch-btn" data-avatar-batch="series"><i class="fa-solid fa-layer-group"></i> 系列</button><button class="tm-batch-btn" data-avatar-batch="export"><i class="fa-solid fa-file-zipper"></i> 导出</button><button class="tm-batch-btn danger" data-avatar-batch="delete"><i class="fa-solid fa-trash"></i> 删除</button><button class="tm-batch-btn" data-avatar-batch="exit">完成</button></div></div>'; updateBatchCount(); }
-        function setBatchMode(enabled) { batchMode = enabled === true; batchSelected.clear(); batchDeleting = false; renderBatch(); syncRenderedBatchCards(); return batchMode; }
-        function bindRailInteractions() { root.querySelectorAll('.tm-avatar-series-block').forEach(function (block) { var id = block.dataset.avatarSeriesId; function show() { block.classList.add('is-interacting'); if (railTimers.has(id)) global.clearTimeout(railTimers.get(id)); railTimers.set(id, global.setTimeout(function () { block.classList.remove('is-interacting'); railTimers.delete(id); }, 1700)); } block.addEventListener('pointerdown', show, { passive: true }); block.addEventListener('scroll', show, { passive: true }); block.addEventListener('focusin', show); }); }
-        function setSeriesExpanded(block, expanded) {
-            if (!block) return;
-            block.classList.toggle('is-expanded', expanded);
-            var button = block.querySelector('[data-avatar-series-toggle]');
-            if (!button) return;
-            var label = expanded ? '收起系列' : '展开系列';
-            button.title = label;
-            button.setAttribute('aria-label', label);
-            button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-            var icon = button.querySelector('i');
-            if (icon) { icon.classList.toggle('fa-compress', expanded); icon.classList.toggle('fa-expand', !expanded); }
-        }
-        function toggleSeriesExpanded(button) {
-            var block = button && button.closest('.tm-avatar-series-block');
-            if (!block) return;
-            var opening = !block.classList.contains('is-expanded');
-            if (opening) root.querySelectorAll('.tm-avatar-series-block.is-expanded').forEach(function (other) { if (other !== block) setSeriesExpanded(other, false); });
-            setSeriesExpanded(block, opening);
-            expandedSeriesId = opening ? block.dataset.avatarSeriesId : '';
-        }
-        function render() { if (!root) return; if (libraryFailure) return showReadFailure(); syncActiveAvatarIds(); var state = data(); renderTagBar(state); var list = matchingAssets(state), grid = root.querySelector('[data-avatar-grid]'), count = columns(); lastColumnCount = count; renderCategoryBar(state); renderBatch(); grid.innerHTML = nativeSlotHtml() + layoutHtml(state, list, count) + (!assets.length ? '<div class="tm-avatar-page-empty">点击底栏中间的＋添加头像</div>' : (!list.length ? '<div class="tm-avatar-page-empty">没有符合条件的头像</div>' : '')); root.querySelectorAll('[data-avatar-sort]').forEach(function (button) { button.classList.toggle('on', button.dataset.avatarSort === library.ensureState(state).sortMode); }); setupGridLoader(); renderImportState(); bindRailInteractions(); }
+        function setBatchMode(enabled) { batchMode = enabled === true; batchSelected.clear(); batchDeleting = false; render(); return batchMode; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        function render() { if (!root) return; if (libraryFailure) return showReadFailure(); syncActiveAvatarIds(); var state = data(); renderTagBar(state); var list = matchingAssets(state), grid = root.querySelector('[data-avatar-grid]'), count = columns(); lastColumnCount = count; renderCategoryBar(state); renderBatch(); grid.innerHTML = nativeSlotHtml() + layoutHtml(state, list, count) + (!assets.length ? '<div class="tm-avatar-page-empty">点击底栏中间的＋添加头像</div>' : (!list.length ? '<div class="tm-avatar-page-empty">没有符合条件的头像</div>' : '')); root.querySelectorAll('[data-avatar-sort]').forEach(function (button) { button.classList.toggle('on', button.dataset.avatarSort === library.ensureState(state).sortMode); }); setupGridLoader(); renderImportState(); }
         var libraryFailure = null;
         function showReadFailure() {
             if (!root || !libraryFailure) return;
@@ -15047,49 +15156,55 @@
         function pickerSummary(icon, title, value, action) { return '<button type="button" class="tm-picker-trigger" data-avatar-manage="' + action + '"><span class="tm-picker-trigger-icon"><i class="fa-solid ' + icon + '"></i></span><span class="tm-picker-trigger-copy"><strong>' + esc(title) + '</strong><small>' + esc(value || '未设置') + '</small></span><i class="fa-solid fa-chevron-right tm-picker-trigger-chevron"></i></button>'; }
         function openManageSheet(id) { var asset = assets.find(function (item) { return item.id === id; }); if (!asset) return; var state = data(), meta = library.peekMeta(state, id), series = library.findSeries(state, id); store.getThumbnail(id).then(function (src) { var sheet = createSheet('<div class="tm-sheet-title"><i class="fa-solid fa-sliders"></i>管理头像</div><div class="tm-avatar-manage-summary"><img class="tm-avatar-manage-thumb" src="' + esc(src) + '" alt=""><span><strong>头像资源</strong><small>只整理关系与标注，不修改图片</small></span></div>' + pickerSummary('fa-folder', '分类', meta.category || '无分类', 'category') + pickerSummary('fa-tags', '标签', meta.tags.join('、') || '无标签', 'tags') + pickerSummary('fa-layer-group', '系列', series ? series.name : '未加入系列', 'series') + '<div class="tm-divider"></div><button class="tm-btn tm-btn-danger" data-avatar-manage="delete" style="width:100%"><i class="fa-solid fa-trash"></i> 删除头像</button>'); sheet.addEventListener('click', function (event) { var button = event.target.closest('[data-avatar-manage]'); if (!button) return; var action = button.dataset.avatarManage; if (action === 'category') openCategoryPicker({ categories: library.ensureState(data()).categories, selected: library.peekMeta(data(), id).category, allowClear: true, title: '选择头像分类', onSelect: function (value) { var next = data(); library.ensureMeta(next, id).category = value; persist(next).then(function () { closeSheet(sheet); render(); openManageSheet(id); }); } }); else if (action === 'tags') openTagPicker({ preserveTagOrder: true, knownTags: library.listTags(data()), selectedTags: library.peekMeta(data(), id).tags, allowClear: true, title: '管理头像标签', onApply: function (values) { var next = data(); library.ensureMeta(next, id).tags = values; persist(next).then(function () { closeSheet(sheet); render(); openManageSheet(id); }); } }); else if (action === 'series') { closeSheet(sheet); var owner = library.findSeries(data(), id); if (owner) openSeriesManageSheet(owner.id); else openJoinSeriesSheet(id); } else if (action === 'delete') deleteAvatar(id, sheet); }); }); }
         function deleteAvatar(id, sheet) { if (mutationBlocked() || !confirmAction('确定删除这张头像吗？使用它的绑定会同时清理。')) return; runtime.deleteAsset(id).then(function () { var state = data(); library.removeAssetReferences(state, id); return persist(state); }).then(function () { if (sheet) closeSheet(sheet); toast('已删除头像并清理相关绑定'); return refresh(); }).catch(function (error) { setNotice('删除失败：' + error.message, 'error'); }); }
-        function normalizeSeriesContainer(container) {
-            if (!container || !container.parentNode) return;
-            var cards = Array.prototype.slice.call(container.querySelectorAll('.tm-avatar-page-card'));
-            if (cards.length < 2) {
-                if (cards[0]) container.parentNode.insertBefore(cards[0], container);
-                container.parentNode.removeChild(container);
-                return;
-            }
-            if (container.classList.contains('tm-avatar-series-inline')) {
-                container.style.setProperty('--tm-avatar-series-size', cards.length);
-                return;
-            }
-            if (cards.length > lastColumnCount) return;
-            while (container.firstChild) container.removeChild(container.firstChild);
-            container.className = 'tm-avatar-series-inline';
-            container.removeAttribute('style');
-            container.style.setProperty('--tm-avatar-series-size', cards.length);
-            cards.forEach(function (card) { container.appendChild(card); });
-        }
-        function syncEmptyGridMessage() {
-            if (!root) return;
-            var grid = root.querySelector('[data-avatar-grid]'), empty = grid.querySelector('.tm-avatar-page-empty'), hasCards = !!grid.querySelector('.tm-avatar-page-card');
-            if (hasCards) { if (empty && empty.parentNode) empty.parentNode.removeChild(empty); return; }
-            if (!empty) { empty = doc.createElement('div'); empty.className = 'tm-avatar-page-empty'; grid.appendChild(empty); }
-            empty.textContent = assets.length ? '没有符合条件的头像' : '点击底栏中间的＋添加头像';
-        }
         function removeDeletedCards(ids) {
-            if (!root || !ids.length) return;
-            var deleted = new Set(ids), containers = new Set();
-            root.querySelectorAll('.tm-avatar-page-card').forEach(function (card) {
-                if (!deleted.has(card.dataset.avatarId)) return;
-                var container = card.closest('[data-avatar-series-id]');
-                if (container) containers.add(container);
-                var image = card.querySelector('.tm-avatar-page-thumb');
-                if (gridLoader && image && typeof gridLoader.unobserve === 'function') gridLoader.unobserve(image);
-                if (card.parentNode) card.parentNode.removeChild(card);
-            });
-            containers.forEach(normalizeSeriesContainer);
-            assets = assets.filter(function (asset) { return !deleted.has(asset.id); });
-            ids.forEach(function (id) { batchSelected.delete(id); });
-            syncEmptyGridMessage();
-            updateBatchCount();
+            if (!ids.length) return;
+            var removed = new Set(ids);
+            assets = assets.filter(function(asset){return !removed.has(asset.id);});
+            ids.forEach(function(id){batchSelected.delete(id);});
+            render();
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         function deleteBatchSelection() {
             if (batchDeleting || mutationBlocked()) return;
             var ids = Array.from(batchSelected), count = ids.length;
@@ -15147,36 +15262,101 @@
             renderGroups();
         }
         function openSeriesManageSheet(seriesId) {
-            var state = data(), group = library.ensureState(state).series.groups[seriesId];
+            var group = library.ensureState(data()).series.groups[seriesId];
             if (!group) return;
-            var sheet = createSheet('<div class="tm-sheet-title"><i class="fa-solid fa-layer-group"></i>管理头像系列</div><div class="tm-field"><label>系列名称</label><input type="text" data-avatar-series-name maxlength="80" value="' + esc(group.name) + '"></div><div class="tm-series-member-list">' + group.members.map(function (id, index) {
-                return '<div class="tm-series-member-row"><i class="fa-solid fa-user"></i><div><strong>头像</strong><small>' + esc(id) + '</small></div><button class="tm-btn-sm" data-avatar-series-up="' + esc(id) + '" title="前移" aria-label="前移成员"' + (index === 0 ? ' disabled' : '') + '><i class="fa-solid fa-arrow-up"></i></button><button class="tm-btn-sm" data-avatar-series-down="' + esc(id) + '" title="后移" aria-label="后移成员"' + (index === group.members.length - 1 ? ' disabled' : '') + '><i class="fa-solid fa-arrow-down"></i></button><button class="tm-btn-sm tm-series-member-remove" data-avatar-series-remove="' + esc(id) + '" title="移出系列" aria-label="移出系列"><i class="fa-solid fa-xmark"></i></button></div>';
-            }).join('') + '</div><div class="tm-edit-foot tm-series-manage-actions"><button class="tm-btn tm-btn-danger" data-avatar-series-dissolve>解散系列</button><span></span><button class="tm-btn tm-btn-outline" data-avatar-series-cancel>取消</button><button class="tm-btn tm-btn-safe" data-avatar-series-save>保存修改</button></div>');
-            sheet.addEventListener('click', function (event) {
-                if (event.target.closest('[data-avatar-series-cancel]')) closeSheet(sheet);
-                else if (event.target.closest('[data-avatar-series-save]')) {
-                    var next = data(), current = library.ensureState(next).series.groups[seriesId], name = sheet.querySelector('[data-avatar-series-name]').value.trim();
-                    if (!name) { toast('请输入系列名称', true); return; }
-                    current.name = name;
-                    persist(next, '已保存系列').then(function () { closeSheet(sheet); render(); });
-                } else if (event.target.closest('[data-avatar-series-dissolve]')) {
-                    if (!confirmAction('解散系列？头像图片会全部保留。')) return;
-                    var nextD = data(); library.dissolveSeries(nextD, seriesId);
-                    persist(nextD, '已解散系列').then(function () { closeSheet(sheet); render(); });
-                } else {
-                    var up = event.target.closest('[data-avatar-series-up]'), down = event.target.closest('[data-avatar-series-down]'), remove = event.target.closest('[data-avatar-series-remove]');
-                    if (up || down) {
-                        var nextM = data(), moved = library.moveMember(nextM, seriesId, (up || down).getAttribute(up ? 'data-avatar-series-up' : 'data-avatar-series-down'), up ? -1 : 1);
-                        if (!moved.ok) return;
-                        persist(nextM).then(function () { closeSheet(sheet); render(); openSeriesManageSheet(seriesId); });
-                        return;
+            var order = group.members.slice(), busy = false, byId = new Map(assets.map(function(a){return [a.id,a];}));
+            var sheet = createSheet('<div class="tm-sheet-title">管理头像系列</div><div class="tm-field"><label>系列名称</label><input type="text" maxlength="80" data-avatar-series-name value="'+esc(group.name)+'"></div><div class="tm-hint">拖动左侧手柄排序 · 移出系列会保留原图</div><div class="tm-series-member-list tm-av-order" data-members></div><div class="tm-edit-foot tm-series-manage-actions"><button class="tm-btn tm-btn-danger" data-avatar-series-dissolve>解散系列</button><span></span><button class="tm-btn tm-btn-outline" data-avatar-series-cancel>取消</button><button class="tm-btn tm-btn-safe" data-avatar-series-save>保存修改</button></div>');
+            var box = sheet.querySelector('[data-members]');
+            var loader = imageLoaderApi.createImageLoader({root:box,rootMargin:'160px 0px',maxConcurrent:3,resolveSource:function(id){return store.getThumbnail(id);}});
+            var watcher = new global.MutationObserver(function(){
+                if (!sheet.isConnected) { loader.disconnect(); watcher.disconnect(); }
+            });
+            watcher.observe(doc.body,{childList:true,subtree:true});
+            box.innerHTML = order.map(function(id){
+                var asset=byId.get(id);
+                return '<div class="tm-series-member-row">'+grip()+'<img width="42" height="42" draggable="false" alt="" data-image-key="'+esc(id)+'" src="'+esc(imageLoaderApi.PLACEHOLDER_SRC)+'"><div><strong>'+esc(asset ? asset.name||'头像' : '图片缺失')+'</strong><small></small></div>'+
+                    '<button class="tm-btn-sm" data-avatar-series-up aria-label="上移"><i class="fa-solid fa-arrow-up"></i></button><button class="tm-btn-sm" data-avatar-series-down aria-label="下移"><i class="fa-solid fa-arrow-down"></i></button><button class="tm-btn-sm" data-avatar-series-remove aria-label="移出系列"><i class="fa-solid fa-xmark"></i></button></div>';
+            }).join('');
+            loader.observe(box.querySelectorAll('[data-image-key]'));
+            function update() {
+                Array.from(box.children).forEach(function(row,i) {
+                    row.querySelector('small').textContent = (i+1)+' / '+order.length;
+                    row.querySelector('[data-avatar-series-up]').disabled = !i;
+                    row.querySelector('[data-avatar-series-down]').disabled = i===order.length-1;
+                    row.querySelector('[data-avatar-series-remove]').disabled = order.length<=2;
+                });
+            }
+            function move(i,j) {
+                if (i<0 || j<0 || j>=order.length) return;
+                order.splice(j,0,order.splice(i,1)[0]);
+                var row=box.children[i], anchor=box.children[j];
+                box.insertBefore(row,j<i ? anchor : anchor.nextSibling);
+                update();
+                row.scrollIntoView({block:'nearest'});
+            }
+            update(); sortable(box,move,function(){return busy;});
+            sheet.addEventListener('click',function(e) {
+                var button=e.target.closest('button');
+                if (!button || busy) return;
+                if (button.hasAttribute('data-avatar-series-cancel')) return closeSheet(sheet);
+                if (mutationBlocked()) return;
+                var i=Array.from(box.children).indexOf(button.closest('.tm-series-member-row'));
+                if (i>=0) {
+                    if (button.hasAttribute('data-avatar-series-up')) move(i,i-1);
+                    if (button.hasAttribute('data-avatar-series-down')) move(i,i+1);
+                    if (button.hasAttribute('data-avatar-series-remove') && order.length>2) {
+                        order.splice(i,1); box.children[i].remove(); update();
                     }
-                    if (!remove) return;
-                    var nextR = data(), result = library.removeMember(nextR, seriesId, remove.dataset.avatarSeriesRemove);
-                    persist(nextR, result.dissolved ? '成员不足两张，系列已自动解散' : '已移出系列').then(function () { closeSheet(sheet); render(); if (!result.dissolved) openSeriesManageSheet(seriesId); });
+                    return;
                 }
+                var dissolve=button.hasAttribute('data-avatar-series-dissolve');
+                if (!dissolve && !button.hasAttribute('data-avatar-series-save')) return;
+                var value=data(), next=Object.assign({},value,{avatarLibrary:JSON.parse(JSON.stringify(library.ensureState(value)))});
+                var current=library.ensureState(next).series.groups[seriesId];
+                if (!current || JSON.stringify(current.members)!==JSON.stringify(group.members)) return toast('系列已变动，请重新打开',true);
+                if (dissolve) {
+                    if (!confirmAction('解散系列？头像图片会全部保留。')) return;
+                    library.dissolveSeries(next,seriesId);
+                } else {
+                    var name=sheet.querySelector('[data-avatar-series-name]').value.trim();
+                    if (!name) return toast('请输入系列名称',true);
+                    current.name=name; current.members=order.slice();
+                }
+                busy=true;
+                persist(next,dissolve?'已解散系列':'已保存系列').then(function(){closeSheet(sheet); render();}).catch(function(){busy=false;toast('系列保存失败，请重试',true);});
             });
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         function createSeriesFromSelection() { var state = data(), sorted = assets.slice().sort(function (a, b) { return library.compareAssets(state, a, b, library.ensureState(state).sortMode); }), ids = sorted.filter(function (asset) { return batchSelected.has(asset.id); }).map(function (asset) { return asset.id; }); if (!ids.length) { toast('请先选择头像', true); return; } if (ids.length === 1) { openJoinSeriesSheet(ids[0]); return; } if (ids.some(function (id) { return !!library.findSeries(state, id); })) { toast('所选头像中已有系列成员，请先移出原系列', true); return; } var sheet = createSheet('<div class="tm-sheet-title"><i class="fa-solid fa-layer-group"></i>创建头像系列</div><div class="tm-field"><label>系列名称</label><input type="text" data-avatar-new-series maxlength="80" placeholder="例如：情侣头像"></div><div class="tm-hint">成员顺序按当前显示顺序保存，之后可在系列管理中调整。</div><div class="tm-edit-foot"><button class="tm-btn tm-btn-outline" data-avatar-series-cancel>取消</button><button class="tm-btn tm-btn-safe" data-avatar-series-create>创建系列</button></div>'); sheet.querySelector('[data-avatar-series-cancel]').addEventListener('click', function () { closeSheet(sheet); }); sheet.querySelector('[data-avatar-series-create]').addEventListener('click', function () { var name = sheet.querySelector('[data-avatar-new-series]').value.trim(), next = data(), result = library.createSeries(next, name, ids); if (!result.ok) { toast(name ? '无法创建系列' : '请输入系列名称', true); return; } persist(next, '已创建系列').then(function () { closeSheet(sheet); batchSelected.clear(); batchMode = false; render(); }); }); }
         function applyBatchCategory() { if (!batchSelected.size) { toast('请先选择头像', true); return; } openCategoryPicker({ categories: library.ensureState(data()).categories, allowClear: true, title: '批量设置分类', onSelect: function (value) { var state = data(); batchSelected.forEach(function (id) { library.ensureMeta(state, id).category = value; }); persist(state, '已批量更新分类').then(render); } }); }
         function applyBatchTags() { if (!batchSelected.size) { toast('请先选择头像', true); return; } openTagPicker({ preserveTagOrder: true, knownTags: library.listTags(data()), requireSelection: true, title: '批量添加标签', onApply: function (values) { var state = data(); batchSelected.forEach(function (id) { var meta = library.ensureMeta(state, id); meta.tags = Array.from(new Set(meta.tags.concat(values))); }); persist(state, '已批量添加标签').then(render); } }); }
@@ -15197,7 +15377,7 @@
         function handleKeydown(event) { if (event.key !== 'Enter' && event.key !== ' ') return; var target = event.target.closest('.tm-avatar-page-card,.tm-avatar-native-slot'); if (!target) return; event.preventDefault(); target.click(); }
         function handleFileChange(event) { var input = event.currentTarget || fileInput, files = imageToolsApi.snapshotInputFiles(input); if (!files.length) return; var pending = importFiles(files); input.value = ''; pending.catch(function (error) { reportError('file input import rejected', error); }); }
         function mount() { if (mounted) return refresh().then(function (value) { renderImportState(); return value; }); root = getRoot(); if (!root) return Promise.reject(new Error('头像管理页面不存在')); mounted = true; ensureStyle(); fileInput = root.querySelector('[data-avatar-file]'); root.addEventListener('click', handleClick); root.addEventListener('keydown', handleKeydown); fileInput.addEventListener('change', handleFileChange); var search = root.querySelector('[data-avatar-search]'); search.addEventListener('input', function () { query = search.value.trim(); render(); }); root.querySelector('[data-avatar-search-clear]').addEventListener('click', function () { query = ''; search.value = ''; render(); search.focus(); }); if (global.ResizeObserver) { resizeObserver = new global.ResizeObserver(function () { var next = columns(); if (next !== lastColumnCount) render(); }); resizeObserver.observe(root.querySelector('[data-avatar-grid]')); } return refresh().then(function (value) { renderImportState(); return value; }); }
-        function unmount() { if (!mounted) return; mounted = false; refreshToken++; if (gridLoader) gridLoader.disconnect(); if (resizeObserver) resizeObserver.disconnect(); railTimers.forEach(function (timer) { global.clearTimeout(timer); }); railTimers.clear(); root.removeEventListener('click', handleClick); root.removeEventListener('keydown', handleKeydown); fileInput.removeEventListener('change', handleFileChange); fileInput = null; root = null; removeStyle(); }
+        function unmount() { if (!mounted) return; mounted = false; refreshToken++; if (gridLoader) gridLoader.disconnect(); if (resizeObserver) resizeObserver.disconnect();  root.removeEventListener('click', handleClick); root.removeEventListener('keydown', handleKeydown); fileInput.removeEventListener('change', handleFileChange); fileInput = null; root = null; removeStyle(); }
         function toggleSearch() { if (!root) return false; searchOpen = !searchOpen; var bar = root.querySelector('[data-avatar-search-bar]'); bar.classList.toggle('open', searchOpen); if (searchOpen) root.querySelector('[data-avatar-search]').focus(); else { query = ''; root.querySelector('[data-avatar-search]').value = ''; render(); } return searchOpen; }
         function toggleSort() { if (!root) return false; sortOpen = !sortOpen; root.querySelector('[data-avatar-sortbar]').classList.toggle('open', sortOpen); return sortOpen; }
         function enterBatchMode() { if (!root) return false; return setBatchMode(true); }
@@ -15216,10 +15396,29 @@
             var state = data(), counts = Object.create(null);
             assets.forEach(function (asset) { var cat = library.peekMeta(state, asset.id).category; if (cat) counts[cat] = (counts[cat] || 0) + 1; });
             var categories = library.ensureState(state).categories;
-            var sheet = createSheet('<div class="tm-sheet-title"><i class="fa-solid fa-tags"></i>头像分组管理</div>' + (categories.length ? categories.map(function (name, index) {
-                return '<div class="tm-cat-item"><span class="tm-cat-name">' + esc(name) + '</span><span class="tm-cat-count">' + (counts[name] || 0) + '个</span><span class="tm-avatar-category-actions"><button class="tm-btn-sm" data-avatar-cat-rename="' + index + '" title="重命名" aria-label="重命名分类"><i class="fa-solid fa-pen"></i></button><button class="tm-btn-sm" data-avatar-cat-up="' + index + '" title="上移" aria-label="上移分类"><i class="fa-solid fa-arrow-up"></i></button><button class="tm-btn-sm" data-avatar-cat-down="' + index + '" title="下移" aria-label="下移分类"><i class="fa-solid fa-arrow-down"></i></button><button class="tm-btn-sm" data-avatar-cat-delete="' + index + '" title="删除" aria-label="删除分类"><i class="fa-solid fa-trash"></i></button></span></div>';
-            }).join('') : '<div class="tm-empty"><i class="fa-solid fa-tags"></i><span>还没有分类</span></div>') + '<div class="tm-divider"></div><div class="tm-cat-add-row"><input type="text" data-avatar-new-category placeholder="新分类名称…"><button class="tm-btn tm-btn-safe" data-avatar-category-add>添加</button></div>');
+            var sheet = createSheet('<div class="tm-sheet-title"><i class="fa-solid fa-tags"></i>头像分组管理</div><div class="tm-hint">拖动左侧手柄排序</div><div class="tm-av-order" data-group-rows>' + (categories.length ? categories.map(function (name, index) {
+                return '<div class="tm-cat-item">' + grip() + '<span class="tm-cat-name">' + esc(name) + '</span><span class="tm-cat-count">' + (counts[name] || 0) + '个</span><span class="tm-avatar-category-actions"><button class="tm-btn-sm" data-avatar-cat-rename="' + index + '" title="重命名" aria-label="重命名分类"><i class="fa-solid fa-pen"></i></button><button class="tm-btn-sm" data-avatar-cat-up="' + index + '" title="上移" aria-label="上移分类"><i class="fa-solid fa-arrow-up"></i></button><button class="tm-btn-sm" data-avatar-cat-down="' + index + '" title="下移" aria-label="下移分类"><i class="fa-solid fa-arrow-down"></i></button><button class="tm-btn-sm" data-avatar-cat-delete="' + index + '" title="删除" aria-label="删除分类"><i class="fa-solid fa-trash"></i></button></span></div>';
+            }).join('') : '<div class="tm-empty"><i class="fa-solid fa-tags"></i><span>还没有分类</span></div>') + '</div><div class="tm-divider"></div><div class="tm-cat-add-row"><input type="text" data-avatar-new-category placeholder="新分类名称…"><button class="tm-btn tm-btn-safe" data-avatar-category-add>添加</button></div>');
+            var box=sheet.querySelector('[data-group-rows]'),saving=false;
+            sortable(box,function(i,j){
+                var snapshot=data(), next=Object.assign({},snapshot,{avatarLibrary:JSON.parse(JSON.stringify(library.ensureState(snapshot)))});
+                var order=next.avatarLibrary.categories;
+                order.splice(j,0,order.splice(i,1)[0]);
+                saving=true;
+                persist(next).then(function(){
+                    var row=box.children[i],anchor=box.children[j];
+                    box.insertBefore(row,j<i?anchor:anchor.nextSibling);
+                    Array.from(box.children).forEach(function(item,k){
+                        ['rename','up','down','delete'].forEach(function(action){
+                            var attr='data-avatar-cat-'+action;
+                            item.querySelector('['+attr+']').setAttribute(attr,k);
+                        });
+                    });
+                    render();
+                }).catch(function(){toast('分组保存失败，请重试',true);}).finally(function(){saving=false;});
+            },function(){return saving;});
             sheet.addEventListener('click', function (event) {
+                if (saving || mutationBlocked()) return;
                 var current = data(), list = library.ensureState(current).categories.slice(), add = event.target.closest('[data-avatar-category-add]');
                 if (add) {
                     var name = sheet.querySelector('[data-avatar-new-category]').value.trim();
@@ -26713,7 +26912,7 @@
 
 /* Theme Manager single-file startup */
 (function () {
-    var TM_VERSION = "4.7.1-localfix.8";
+    var TM_VERSION = "4.7.1-localfix.9";
 
     async function start() {
         var modules = window.ThemeMgrModules || {};

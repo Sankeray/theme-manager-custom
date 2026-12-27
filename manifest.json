@@ -1,7 +1,7 @@
 {
-    "display_name": "美化管理 v4.7.1-localfix.8（定制版）",
-    "version": "4.7.1-localfix.8",
+    "display_name": "美化管理 v4.7.1-localfix.9（定制版）",
+    "version": "4.7.1-localfix.9",
     "author": "wenshui",
     "js": "index.js",
-    "description": "头像标签重命名与排序、分组筛选、跨角色美化头像和只读重连。"
+    "description": "拖动排序头像分组、标签和系列成员，筛选时支持一键展开完整系列。"
 }
