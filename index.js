@@ -1,4 +1,4 @@
-// LOCAL FIX 4.7.1-localfix.9; derived from supplied upstream 79ebe17; see LOCALFIX.txt.
+// LOCAL FIX 4.8.0; derived from supplied upstream 79ebe17; see LOCALFIX.txt.
 // Bounded diagnostics: collect timings and error categories, never response bodies.
 (function (global) {
     if (global.ThemeMgrDiagnostics) return;
@@ -76,7 +76,7 @@
         export: function (summary) {
             var version = getSillyTavernVersion();
             summary = Object.assign({ sillyTavernVersion: version }, summary || {});
-            var report = { sillyTavernVersion: version, format: 1, build: '4.7.1-localfix.9', started: started, exported: new Date().toISOString(), viewport: { width: global.innerWidth, height: global.innerHeight, pixelRatio: global.devicePixelRatio }, summary: summary, entries: entries.slice() };
+            var report = { sillyTavernVersion: version, format: 1, build: '4.8.0', started: started, exported: new Date().toISOString(), viewport: { width: global.innerWidth, height: global.innerHeight, pixelRatio: global.devicePixelRatio }, summary: summary, entries: entries.slice() };
             var url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
             var link = global.document.createElement('a'); link.href = url;
             link.download = 'theme-manager-diagnostics-' + Date.now() + '.json';
@@ -14569,7 +14569,7 @@
 })(window);
 /* END MODULE 22/29: src/avatar-runtime.js */
 
-/* BEGIN MODULE 23/29: src/avatar-page.js | sha256:0f20fadd29e3e25170eb86a863c3dce13894c90832b3438aa4d2394a54e43e3c */
+/* BEGIN MODULE 23/29: src/avatar-page.js | sha256:8d1e1c23e552886a4c51412bd40fb01e265e930e5746ae9ef687ba4d0b976af5 */
 (function (global) {
     var ns = global.ThemeMgrModules = global.ThemeMgrModules || {};
     var STYLE_ID = 'tm-avatar-page-style';
@@ -14600,9 +14600,211 @@
         '.tm-avatar-manage-summary{display:flex;align-items:center;gap:10px;margin-bottom:10px}.tm-avatar-manage-thumb{width:54px;height:54px;border-radius:10px;object-fit:cover;background:rgba(127,127,127,.1)}.tm-avatar-manage-summary>span{display:flex;min-width:0;flex-direction:column;gap:3px}.tm-avatar-manage-summary small{opacity:.5}.tm-avatar-category-actions{display:flex;gap:4px}.tm-avatar-category-actions button{width:30px;height:30px;padding:0}',
         '@media(max-width:430px){.tm-avatar-page-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:10px}.tm-avatar-page-notice{margin:8px 10px 0}.tm-avatar-series-track{gap:7px;grid-auto-columns:calc((100% - (var(--tm-avatar-series-cols,3) - 1)*7px)/var(--tm-avatar-series-cols,3))}}'
     ].join(''); }
+        function grip() {
+            return '<button type="button" class="tm-av-grip" aria-label="拖动排序" title="拖动排序"><i class="fa-solid fa-grip-vertical"></i></button>';
+        }
+        function sortRows(box, move, locked, mutationBlocked) {
+            var drag;
+            function tick() {
+                if (!drag) return;
+                if (!box.isConnected || !drag.row.isConnected) return stop(false);
+                var rect = box.getBoundingClientRect(), y = drag.y;
+                var top = Math.max(0,rect.top), bottom = Math.min(global.innerHeight,rect.bottom);
+                var edge = Math.min(42,(bottom-top)/4);
+                var speed = Math.max(-12,Math.min(12, (y < top+edge ? y-top-edge : y>bottom-edge ? y-bottom+edge : 0)*.38));
+                if (speed) box.scrollTop += speed;
+                var delta = y - drag.start + box.scrollTop - drag.scroll;
+                var center = drag.center + delta, target = 0;
+                drag.positions.forEach(function(mid,i){if (i!==drag.index && center>mid) target++;});
+                if (target !== drag.target) {
+                    drag.target = target;
+                    drag.rows.forEach(function(item,i) {
+                        if (i === drag.index) return;
+                        var shift = i > drag.index && i <= target ? -drag.step : i < drag.index && i >= target ? drag.step : 0;
+                        item.style.transform = shift ? 'translateY('+shift+'px)' : '';
+                    });
+                }
+                drag.row.style.transform = 'translateY('+delta+'px)';
+                drag.frame = global.requestAnimationFrame(tick);
+            }
+            function stop(commit) {
+                var d = drag;
+                if (!d) return;
+                drag = null;
+                global.cancelAnimationFrame(d.frame);
+                d.rows.forEach(function(r){r.style.transform='';});
+                d.row.classList.remove('tm-av-moving');
+                if (box.hasPointerCapture(d.id)) box.releasePointerCapture(d.id);
+                if (commit && d.index!==d.target && box.isConnected && !mutationBlocked()) move(d.index,d.target);
+            }
+            box.addEventListener('pointerdown',function(e) {
+                var handle = e.target.closest('.tm-av-grip');
+                if (!handle || drag || e.button!==0 || !e.isPrimary || locked() || mutationBlocked()) return;
+                e.preventDefault(); e.stopPropagation();
+                var rows = Array.from(box.children), row = handle.parentNode, i=rows.indexOf(row);
+                if (i<0 || rows.length<2) return;
+                var positions = rows.map(function(item){var r=item.getBoundingClientRect();return r.top+r.height/2;});
+                box.setPointerCapture(e.pointerId);
+                drag = {id:e.pointerId,rows:rows,row:row,index:i,target:i,start:e.clientY,y:e.clientY,scroll:box.scrollTop,
+                    positions:positions,center:positions[i],step:row.getBoundingClientRect().height+rows[1].getBoundingClientRect().top-rows[0].getBoundingClientRect().bottom};
+                row.classList.add('tm-av-moving');
+                tick();
+            });
+            box.addEventListener('pointermove',function(e){if(drag && e.pointerId===drag.id)drag.y=e.clientY;});
+            box.addEventListener('pointerup',function(e){
+                if (!drag || e.pointerId!==drag.id) return;
+                drag.y=e.clientY; global.cancelAnimationFrame(drag.frame); tick(); stop(true);
+            });
+            ['pointercancel','lostpointercapture'].forEach(function(name){
+                box.addEventListener(name,function(e){if(drag && drag.id===e.pointerId)stop(false);});
+            });
+        }
+    function replaceTag(tags,from,to) {
+        return Array.from(new Set(tags.map(function(name){return name===from ? to : name;}).filter(Boolean)));
+    }
+    ns.replaceLibraryTag=replaceTag;
+    ns.openLibraryTags=function(ctx){
+            var names=ctx.names, counts=ctx.counts, missing=ctx.missing || new Map(), kind=ctx.kind;
+            var toast=ctx.toast, mutationBlocked=ctx.blocked, render=ctx.render, closeSheet=ctx.closeSheet;
+            function choices(){
+                return names.map(function(name,i){return '<option value="'+i+'">'+esc(name)+'（'+(counts.get(name)||0)+'）</option>';}).join('');
+            }
+            var sheet=ctx.createSheet('<div class="tm-sheet-title">管理'+kind+'标签</div><div class="tm-hint">拖动左侧手柄排序 · 数量按全库现有'+kind+'统计</div>'+
+                (missing.size?'<div class="tm-hint" data-missing-info></div><div style="display:flex;gap:8px;margin:6px 0"><button class="tm-btn-sm" data-clean-one>清理所选标签的失效关联</button><button class="tm-btn-sm" data-clean-all>清理全部失效关联</button></div>':'')+
+                '<div data-tag-rows style="max-height:36vh;overflow:auto;overflow-anchor:none"></div><div class="tm-divider"></div><div class="tm-av-tag-tools"><div class="tm-field"><label>要整理的标签 · 全部'+kind+'分组</label><select data-tag-from>'+choices()+'</select></div><div class="tm-field"><label>合并到</label><select data-tag-to><option value="">选择保留的标签</option>'+choices()+'</select></div><button class="tm-btn tm-btn-safe" data-tag-merge>合并并去重</button><button class="tm-btn tm-btn-danger" data-tag-delete>从全库删除所选标签</button><p class="tm-hint">删除标签会同时移除现有'+kind+'上的该标签，保留图片、分组和绑定。</p></div>');
+            var source=sheet.querySelector('[data-tag-from]'), destination=sheet.querySelector('[data-tag-to]');
+            if (ctx.filter && ctx.filter!=='-') source.value=String(names.indexOf(ctx.filter.slice(1)));
+            function syncMissing(){
+                sheet.querySelectorAll('[data-tag-row]').forEach(function(row){
+                    row.style.boxShadow=row.dataset.tagRow===source.value?'inset 3px 0 0 currentColor':'';
+                });
+                if (!ctx.clean || !sheet.querySelector('[data-missing-info]')) return;
+                var name=names[source.value], count=missing.get(name)||0;
+                sheet.querySelector('[data-missing-info]').textContent='「'+name+'」有 '+count+' 条失效关联 · 全库共 '+Array.from(missing.values()).reduce(function(a,b){return a+b;},0)+' 条';
+                sheet.querySelector('[data-clean-one]').disabled=!count;
+            }
+            source.addEventListener('change',syncMissing);
+            sheet.addEventListener('click',async function(event){
+                var btn=event.target.closest('[data-clean-one],[data-clean-all]');
+                if (!btn || !ctx.clean || busy || mutationBlocked()) return;
+                busy=true;
+                try {await ctx.clean(btn.hasAttribute('data-clean-one') ? names[source.value] : '',sheet);}
+                catch(error){toast(error.message||'头像库核对失败，请重新连接后再试',true);}
+                finally{busy=false;}
+            });
 
+            var busy = false;
+            var rows = sheet.querySelector('[data-tag-rows]');
+            function drawRows(selected) {
+                var pos = rows.scrollTop;
+                rows.innerHTML = names.map(function (tag,i) {
+                    function action(kind, icon, label, disabled) {
+                        return '<button type="button" class="tm-btn-sm" data-tag-action="'+kind+'" aria-label="'+label+' '+esc(tag)+'" title="'+label+'"'+(disabled?' disabled':'')+'><i class="fa-solid fa-'+icon+'"></i></button>';
+                    }
+                    return '<div class="tm-cat-item" data-tag-row="'+i+'">' + grip() + '<span class="tm-cat-name" style="overflow-wrap:anywhere">'+esc(tag)+'</span><span class="tm-cat-count">'+(counts.get(tag)||0)+(missing.has(tag)?' · 失效 '+missing.get(tag):'')+'</span><span class="tm-avatar-category-actions">'+action('rename','pen','重命名')+action('up','arrow-up','上移',i===0)+action('down','arrow-down','下移',i===names.length-1)+'</span></div>';
+                }).join('');
+                rows.scrollTop = pos;
+                if (selected) {
+                    source.innerHTML = choices();
+                    source.value = String(names.indexOf(selected));
+                    destination.innerHTML = '<option value="">选择保留的标签</option>'+choices();
+                    var row = rows.children[source.selectedIndex];
+                    if (row) row.scrollIntoView({block:'nearest'});
+                }
+                syncMissing();
+            }
+            drawRows();
+            sortRows(rows,function(i,j) {
+                var ordered=names.slice(), selected=ordered[i];
+                ordered.splice(j,0,ordered.splice(i,1)[0]);
+
+
+                busy=true;
+                ctx.commit(ordered).then(function(){names=ordered;drawRows(selected);render();})
+                    .catch(function(){toast('标签保存失败，请重试',true);}).finally(function(){busy=false;});
+            },function(){return busy || rows.querySelector('[data-tag-input]');},mutationBlocked);
+            rows.addEventListener('click',function(event) {
+                var label=event.target.closest('.tm-cat-name,.tm-cat-count');
+                if (label && !busy) {
+                    source.value=label.closest('[data-tag-row]').dataset.tagRow;
+                    syncMissing();
+                    return;
+                }
+                var btn = event.target.closest('[data-tag-action]');
+                if (!btn || busy || btn.disabled || mutationBlocked()) return;
+                var row = btn.closest('[data-tag-row]'), i = Number(row.dataset.tagRow);
+                var action = btn.dataset.tagAction, from = names[i], selected = from;
+                if (action === 'cancel') { drawRows(); return; }
+                if (action === 'rename') {
+                    drawRows();
+                    row = rows.children[i];
+                    row.innerHTML = '<input class="tm-picker-search" style="flex:1;min-width:0" aria-label="新标签名" data-tag-input><button class="tm-btn-sm" data-tag-action="save">保存</button><button class="tm-btn-sm" data-tag-action="cancel">取消</button><small role="alert"></small>';
+                    var input = row.querySelector('input');
+                    input.value = from; input.focus(); input.select();
+                    input.onkeydown = function(e) {
+                        if (e.isComposing) return;
+                        if (e.key === 'Enter' || e.key === 'Escape') {
+                            e.preventDefault(); e.stopPropagation();
+                            row.querySelector(e.key === 'Enter' ? '[data-tag-action="save"]' : '[data-tag-action="cancel"]').click();
+                        }
+                    };
+                    return;
+                }
+                var ordered=names.slice();
+
+                if (action === 'save') {
+                    selected = row.querySelector('input').value.trim();
+                    if (selected === from) { drawRows(); return; }
+                    if (!selected || names.includes(selected)) {
+                        var error = !selected ? '标签名不能为空' : '已有同名标签，请使用合并';
+                        toast(error,true); row.style.flexWrap = 'wrap'; row.lastChild.style.width = '100%'; row.lastChild.textContent = error; return;
+                    }
+                    ordered[i] = selected;
+
+
+
+                } else {
+                    var j = i + (action === 'up' ? -1 : 1);
+                    if (j < 0 || j >= names.length) return;
+                    ordered.splice(j,0,ordered.splice(i,1)[0]);
+                }
+
+                busy = true;
+                ctx.commit(ordered,action==='save'?from:null,selected).then(function() {
+                    names = ordered;
+                    if (selected !== from) {
+                        counts.set(selected,counts.get(from)); counts.delete(from);
+                        if (missing.has(from)) {missing.set(selected,missing.get(from));missing.delete(from);}
+                    }
+                    drawRows(selected); render();
+                }).catch(function() { toast('标签保存失败，请重试',true); }).finally(function() { busy = false; });
+            });
+            sheet.addEventListener('click', function (event) {
+                var button = event.target.closest('[data-tag-delete],[data-tag-merge]');
+                if (!button || busy || mutationBlocked()) return;
+                var from = names[source.value], to = button.hasAttribute('data-tag-merge') ? names[destination.value] : '';
+                if (!from || to === from || to === undefined) { toast('请选择另一个要保留的标签', true); return; }
+                if (!ctx.confirm((to ? '将「'+from+'」合并到「'+to+'」' : '从全库删除标签「'+from+'」')+'？涉及 '+(counts.get(from)||0)+' 个现有'+kind+'、'+(missing.get(from)||0)+' 条失效关联。')) return;
+                var order=names.filter(function(t){return t!==from;});
+
+
+
+
+
+
+
+
+                busy = true;
+                ctx.commit(order,from,to).then(function () {
+
+                    closeSheet(sheet); render(); toast(to ? '标签已合并' : '标签已删除');
+                }).catch(function () { busy = false;toast('标签保存失败，请重试',true); });
+            });
+            return sheet;
+    };
     ns.createAvatarPage = function (options) {
         options = options || {};
+        function sortable(box,move,locked){return sortRows(box,move,locked,mutationBlocked);}
         var doc = options.document || global.document, store = options.store, processor = options.processor, runtime = options.runtime;
         var library = options.library || ns.avatarLibrary, transfer = options.transfer || null, canMutate = options.canMutate || function () { return true; };
         var imageLoaderApi = options.imageLoader, imageToolsApi = options.imageTools || ns.imageTools, getRoot = options.getRoot;
@@ -14766,65 +14968,65 @@
                 next.focus({preventScroll:true});
             }
         }
-        function grip() {
-            return '<button type="button" class="tm-av-grip" aria-label="拖动排序" title="拖动排序"><i class="fa-solid fa-grip-vertical"></i></button>';
-        }
-        function sortable(box, move, locked) {
-            var drag;
-            function tick() {
-                if (!drag) return;
-                if (!box.isConnected || !drag.row.isConnected) return stop(false);
-                var rect = box.getBoundingClientRect(), y = drag.y;
-                var top = Math.max(0,rect.top), bottom = Math.min(global.innerHeight,rect.bottom);
-                var edge = Math.min(42,(bottom-top)/4);
-                var speed = Math.max(-12,Math.min(12, (y < top+edge ? y-top-edge : y>bottom-edge ? y-bottom+edge : 0)*.38));
-                if (speed) box.scrollTop += speed;
-                var delta = y - drag.start + box.scrollTop - drag.scroll;
-                var center = drag.center + delta, target = 0;
-                drag.positions.forEach(function(mid,i){if (i!==drag.index && center>mid) target++;});
-                if (target !== drag.target) {
-                    drag.target = target;
-                    drag.rows.forEach(function(item,i) {
-                        if (i === drag.index) return;
-                        var shift = i > drag.index && i <= target ? -drag.step : i < drag.index && i >= target ? drag.step : 0;
-                        item.style.transform = shift ? 'translateY('+shift+'px)' : '';
-                    });
-                }
-                drag.row.style.transform = 'translateY('+delta+'px)';
-                drag.frame = global.requestAnimationFrame(tick);
-            }
-            function stop(commit) {
-                var d = drag;
-                if (!d) return;
-                drag = null;
-                global.cancelAnimationFrame(d.frame);
-                d.rows.forEach(function(r){r.style.transform='';});
-                d.row.classList.remove('tm-av-moving');
-                if (box.hasPointerCapture(d.id)) box.releasePointerCapture(d.id);
-                if (commit && d.index!==d.target && box.isConnected && !mutationBlocked()) move(d.index,d.target);
-            }
-            box.addEventListener('pointerdown',function(e) {
-                var handle = e.target.closest('.tm-av-grip');
-                if (!handle || drag || e.button!==0 || !e.isPrimary || locked() || mutationBlocked()) return;
-                e.preventDefault(); e.stopPropagation();
-                var rows = Array.from(box.children), row = handle.parentNode, i=rows.indexOf(row);
-                if (i<0 || rows.length<2) return;
-                var positions = rows.map(function(item){var r=item.getBoundingClientRect();return r.top+r.height/2;});
-                box.setPointerCapture(e.pointerId);
-                drag = {id:e.pointerId,rows:rows,row:row,index:i,target:i,start:e.clientY,y:e.clientY,scroll:box.scrollTop,
-                    positions:positions,center:positions[i],step:row.getBoundingClientRect().height+rows[1].getBoundingClientRect().top-rows[0].getBoundingClientRect().bottom};
-                row.classList.add('tm-av-moving');
-                tick();
-            });
-            box.addEventListener('pointermove',function(e){if(drag && e.pointerId===drag.id)drag.y=e.clientY;});
-            box.addEventListener('pointerup',function(e){
-                if (!drag || e.pointerId!==drag.id) return;
-                drag.y=e.clientY; global.cancelAnimationFrame(drag.frame); tick(); stop(true);
-            });
-            ['pointercancel','lostpointercapture'].forEach(function(name){
-                box.addEventListener(name,function(e){if(drag && drag.id===e.pointerId)stop(false);});
-            });
-        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         function setupGridLoader() { if (gridLoader) gridLoader.disconnect(); var grid = root.querySelector('[data-avatar-grid]'); gridLoader = imageLoaderApi.createImageLoader({ root: grid, rootMargin: '320px 0px', maxConcurrent: 4, resolveSource: function (id) { return store.getThumbnail(id); } }); gridLoader.observe(grid.querySelectorAll('.tm-avatar-page-thumb')); }
         function renderCategoryBar(state) { var bar = root.querySelector('[data-avatar-catbar]'), categories = library.ensureState(state).categories; bar.innerHTML = [{ key: '__all__', label: '全部' }, { key: '__uncategorized__', label: '未分类' }].concat(categories.map(function (name) { return { key: name, label: name }; })).map(function (item) { return '<button class="tm-catbtn' + (category === item.key ? ' on' : '') + '" data-avatar-category="' + esc(item.key) + '">' + esc(item.label) + '</button>'; }).join(''); }
@@ -14849,117 +15051,172 @@
         }
         function openTagsManager() {
             var names = library.listTags(data());
-            if (!names.length) { toast('还没有头像标签，请先给头像添加标签'); return; }
-            var counts = new Map(), meta = library.ensureState(data()).assetMeta;
-            Object.keys(meta).forEach(function (id) {
-                meta[id].tags.forEach(function (name) { counts.set(name, (counts.get(name) || 0) + 1); });
+            if (!names.length) return toast('还没有头像标签，请先给头像添加标签');
+            var present = new Set(assets.map(function(a){return a.id;}));
+            var counts = new Map(), missing = new Map(), meta = library.ensureState(data()).assetMeta;
+            Object.keys(meta).forEach(function(id){
+                var map = present.has(id) ? counts : missing;
+                meta[id].tags.forEach(function(tag){map.set(tag,(map.get(tag)||0)+1);});
             });
-            function choices() {
-                return names.map(function (name, i) { return '<option value="' + i + '">' + esc(name) + '（' + counts.get(name) + '）</option>'; }).join('');
+            function copy() {
+                var value=data();
+                return Object.assign({},value,{avatarLibrary:JSON.parse(JSON.stringify(library.ensureState(value)))});
             }
-            var sheet = createSheet('<div class="tm-sheet-title">管理头像标签</div><div class="tm-hint">拖动左侧手柄排序 · 全库共用顺序</div><div data-tag-rows style="max-height:39vh;overflow:auto;overflow-anchor:none"></div><div class="tm-divider"></div><div class="tm-av-tag-tools"><div class="tm-field"><label>要整理的标签 · 全部头像分组</label><select data-tag-from>' + choices() + '</select></div><div class="tm-field"><label>合并到</label><select data-tag-to><option value="">选择保留的标签</option>' + choices() + '</select></div><button class="tm-btn tm-btn-safe" data-tag-merge>合并并去重</button><button class="tm-btn tm-btn-danger" data-tag-delete>从全库删除所选标签</button><p class="tm-hint">仅修改头像标签，保留图片、分组和美化绑定。</p></div>');
-            var source = sheet.querySelector('[data-tag-from]'), destination = sheet.querySelector('[data-tag-to]');
-            if (tagFilter && tagFilter !== '-') source.value = String(names.indexOf(tagFilter.slice(1)));
-            var busy = false;
-            var rows = sheet.querySelector('[data-tag-rows]');
-            function drawRows(selected) {
-                var pos = rows.scrollTop;
-                rows.innerHTML = names.map(function (tag,i) {
-                    function action(kind, icon, label, disabled) {
-                        return '<button type="button" class="tm-btn-sm" data-tag-action="'+kind+'" aria-label="'+label+' '+esc(tag)+'" title="'+label+'"'+(disabled?' disabled':'')+'><i class="fa-solid fa-'+icon+'"></i></button>';
-                    }
-                    return '<div class="tm-cat-item" data-tag-row="'+i+'">' + grip() + '<span class="tm-cat-name" style="overflow-wrap:anywhere">'+esc(tag)+'</span><span class="tm-cat-count">'+counts.get(tag)+'</span><span class="tm-avatar-category-actions">'+action('rename','pen','重命名')+action('up','arrow-up','上移',i===0)+action('down','arrow-down','下移',i===names.length-1)+'</span></div>';
-                }).join('');
-                rows.scrollTop = pos;
-                if (selected) {
-                    source.innerHTML = choices();
-                    source.value = String(names.indexOf(selected));
-                    destination.innerHTML = '<option value="">选择保留的标签</option>'+choices();
-                    var row = rows.children[source.selectedIndex];
-                    if (row) row.scrollIntoView({block:'nearest'});
+            async function clean(tag, sheet) {
+                function ready() {
+                    return mounted && sheet.isConnected && !libraryFailure && !importing && !exporting && !batchDeleting &&
+                        !(transfer && transfer.getState().busy) && canMutate() && (!options.coordinator || options.coordinator.canMutate());
                 }
-            }
-            drawRows();
-            sortable(rows,function(i,j) {
-                var value=data(), ordered=names.slice(), selected=ordered[i];
-                ordered.splice(j,0,ordered.splice(i,1)[0]);
-                var next=Object.assign({},value,{avatarLibrary:JSON.parse(JSON.stringify(library.ensureState(value)))});
-                next.avatarLibrary.tagOrder=ordered;
-                busy=true;
-                persist(next).then(function(){names=ordered;drawRows(selected);render();})
-                    .catch(function(){toast('标签保存失败，请重试',true);}).finally(function(){busy=false;});
-            },function(){return busy || rows.querySelector('[data-tag-input]');});
-            rows.addEventListener('click',function(event) {
-                var btn = event.target.closest('[data-tag-action]');
-                if (!btn || busy || btn.disabled || mutationBlocked()) return;
-                var row = btn.closest('[data-tag-row]'), i = Number(row.dataset.tagRow);
-                var action = btn.dataset.tagAction, from = names[i], selected = from;
-                if (action === 'cancel') { drawRows(); return; }
-                if (action === 'rename') {
-                    drawRows();
-                    row = rows.children[i];
-                    row.innerHTML = '<input class="tm-picker-search" style="flex:1;min-width:0" aria-label="新标签名" data-tag-input><button class="tm-btn-sm" data-tag-action="save">保存</button><button class="tm-btn-sm" data-tag-action="cancel">取消</button><small role="alert"></small>';
-                    var input = row.querySelector('input');
-                    input.value = from; input.focus(); input.select();
-                    input.onkeydown = function(e) {
-                        if (e.isComposing) return;
-                        if (e.key === 'Enter' || e.key === 'Escape') {
-                            e.preventDefault(); e.stopPropagation();
-                            row.querySelector(e.key === 'Enter' ? '[data-tag-action="save"]' : '[data-tag-action="cancel"]').click();
-                        }
-                    };
-                    return;
+                if (!ready() || !present.size) throw Error('头像库未就绪或为空，暂不清理');
+                var coordinator=options.coordinator;
+                if (coordinator) {
+                    var status=await coordinator.getConsistencyState();
+                    if (status.consistency!=='verified' || status.offline) throw Error('请先重新连接头像库');
                 }
-                var value = data(), ordered = names.slice();
-                var next = Object.assign({},value,{avatarLibrary:JSON.parse(JSON.stringify(library.ensureState(value)))});
-                if (action === 'save') {
-                    selected = row.querySelector('input').value.trim();
-                    if (selected === from) { drawRows(); return; }
-                    if (!selected || names.includes(selected)) {
-                        var error = !selected ? '标签名不能为空' : '已有同名标签，请使用合并';
-                        toast(error,true); row.style.flexWrap = 'wrap'; row.lastChild.style.width = '100%'; row.lastChild.textContent = error; return;
-                    }
-                    ordered[i] = selected;
-                    Object.values(next.avatarLibrary.assetMeta).forEach(function(meta) {
-                        meta.tags = meta.tags.map(function(tag) { return tag === from ? selected : tag; });
+                var live=await store.listAssets();
+                var ids=new Set(live.map(function(asset){return asset.id;}));
+                if (!ready() || ids.size!==present.size || live.length!==ids.size || live.some(function(a){return !a.id || !present.has(a.id);}))
+                    throw Error('头像库已变化，请重新打开后检查');
+                var next=copy(), records=next.avatarLibrary.assetMeta, removed=0;
+                Object.keys(records).forEach(function(id){
+                    if (ids.has(id)) return;
+                    records[id].tags=records[id].tags.filter(function(name){
+                        if (tag && tag!==name) return true;
+                        removed++; return false;
                     });
-                } else {
-                    var j = i + (action === 'up' ? -1 : 1);
-                    if (j < 0 || j >= names.length) return;
-                    ordered.splice(j,0,ordered.splice(i,1)[0]);
-                }
-                next.avatarLibrary.tagOrder = ordered;
-                busy = true;
-                persist(next).then(function() {
-                    names = ordered;
-                    if (selected !== from) {
-                        counts.set(selected,counts.get(from)); counts.delete(from);
-                        if (tagFilter === '+'+from) tagFilter = '+'+selected;
-                    }
-                    drawRows(selected); render();
-                }).catch(function() { toast('标签保存失败，请重试',true); }).finally(function() { busy = false; });
-            });
-            sheet.addEventListener('click', function (event) {
-                var button = event.target.closest('[data-tag-delete],[data-tag-merge]');
-                if (!button || busy || mutationBlocked()) return;
-                var from = names[source.value], to = button.hasAttribute('data-tag-merge') ? names[destination.value] : '';
-                if (!from || to === from || to === undefined) { toast('请选择另一个要保留的标签', true); return; }
-                var value = data(), lib = library.ensureState(value);
-                var affected = Object.keys(lib.assetMeta).filter(function (id) { return lib.assetMeta[id].tags.indexOf(from) >= 0; });
-                if (!confirmAction((to ? '将「' + from + '」合并到「' + to + '」' : '从全库删除标签「' + from + '」') + '？涉及 ' + affected.length + ' 张头像，不删除图片。')) return;
-                var next = Object.assign({}, value, { avatarLibrary: JSON.parse(JSON.stringify(lib)) });
-                next.avatarLibrary.tagOrder = names.filter(function(name) { return name !== from; });
-                affected.forEach(function (id) {
-                    var record = next.avatarLibrary.assetMeta[id];
-                    record.tags = Array.from(new Set(record.tags.map(function (tag) { return tag === from ? to : tag; }).filter(Boolean)));
                 });
-                busy = true;
-                persist(next).then(function () {
-                    if (tagFilter === '+' + from) tagFilter = to ? '+' + to : '';
-                    closeSheet(sheet); render(); toast(to ? '标签已合并' : '标签已删除');
-                }).catch(function () { busy = false; });
-            });
+                if (!removed || removed!==(tag ? missing.get(tag) : Array.from(missing.values()).reduce(function(a,b){return a+b;},0)))
+                    throw Error('标签记录已变化，请重新打开后检查');
+                if (!confirmAction('清理'+(tag?'「'+tag+'」':'全部标签')+'中 '+removed+' 条失效关联？仅移除当前库中找不到头像 ID 的标签关联。保留现有头像、分组、系列和绑定。若正在换机或恢复数据，请先取消。')) return;
+                if (!ready()) throw Error('请先重新连接头像库');
+                next.avatarLibrary.tagOrder=library.listTags(next);
+                await persist(next);
+                closeSheet(sheet); render(); toast('已清理 '+removed+' 条失效关联');
+            }
+            return ns.openLibraryTags({names:names,counts:counts,missing:missing,clean:clean,kind:'头像',
+                createSheet:createSheet,closeSheet:closeSheet,toast:toast,blocked:mutationBlocked,
+                confirm:confirmAction,filter:tagFilter,render:render,
+                commit:async function(order,from,to){
+                    var next=copy();
+                    next.avatarLibrary.tagOrder=order;
+                    if (from) Object.values(next.avatarLibrary.assetMeta).forEach(function(record){record.tags=replaceTag(record.tags,from,to);});
+                    await persist(next);
+                    if (from && tagFilter==='+'+from) tagFilter=to?'+'+to:'';
+                }});
         }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         function updateBatchCount() { if (!root) return; var count = root.querySelector('[data-avatar-batch-count]'); if (count) count.textContent = String(batchSelected.size); var deleteButton = root.querySelector('[data-avatar-batch="delete"]'); if (deleteButton) deleteButton.disabled = batchDeleting || importing || exporting || batchSelected.size === 0; var exportButton = root.querySelector('[data-avatar-batch="export"]'); if (exportButton) exportButton.disabled = importing || exporting || batchSelected.size === 0 || !transfer; }
         function syncBatchCard(card) { if (!card) return; var selected = batchSelected.has(card.dataset.avatarId); card.classList.toggle('batch-sel', selected); var icon = card.querySelector('.tm-avatar-card-check i'); if (icon) { icon.classList.toggle('fa-check', selected); icon.classList.toggle('fa-plus', !selected); } }
         function syncRenderedBatchCards() { if (!root) return; root.querySelectorAll('.tm-avatar-page-card').forEach(syncBatchCard); updateBatchCount(); }
@@ -15772,7 +16029,7 @@
 })(window);
 /* END MODULE 24/29: src/app-shell.js */
 
-/* BEGIN MODULE 25/29: src/styles.js | sha256:a663f4adf27a30367e513a370a884459f453fd4026b1342af2fb15aabc3934b4 */
+/* BEGIN MODULE 25/29: src/styles.js | sha256:cb941420e54b1aa561cc18cf41b8ccca871c905684b5b4c28ca4e2e20c19d976 */
 (function (global) {
     var ns = global.ThemeMgrModules = global.ThemeMgrModules || {};
 
@@ -15876,6 +16133,7 @@
             '.tm-category-nav{display:flex;align-items:stretch;min-width:0;flex-shrink:0;border-bottom:1px solid var(--tm-border,rgba(127,127,127,.08));background:color-mix(in srgb,var(--tm-head-bg,transparent) 72%,transparent);}',
             '.tm-catbar{display:flex;min-width:0;flex-shrink:0;gap:6px;padding:8px 8px 8px 15px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;cursor:grab;}',
             '.tm-category-nav>.tm-catbar{flex:1;}',
+            '.tm-category-nav>.tm-filter-edit{display:flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;margin:3px 0 3px 8px;padding:4px 9px;font:inherit;font-size:.82em;color:inherit;background:rgba(127,127,127,.08);border:1px solid rgba(127,127,127,.18);border-radius:8px;cursor:pointer}.tm-filter-edit i{font-size:.75em;opacity:.68}#tm-theme-tags,#tm-catbar{padding-left:9px}[data-tag-rows] .tm-cat-count{font-size:.76em;max-width:30%;white-space:normal;overflow-wrap:anywhere}',
             '.tm-catbar.dragging{cursor:grabbing;}',
             '.tm-catbar::-webkit-scrollbar{display:none;}',
             '.tm-category-expand{width:38px;flex:0 0 38px;border:0;border-left:1px solid var(--tm-border,rgba(127,127,127,.08));background:color-mix(in srgb,var(--tm-head-bg,transparent) 82%,transparent);color:inherit;cursor:pointer;display:grid;place-items:center;}',
@@ -17554,7 +17812,7 @@
     ns.themeRandom = { normalizeScope: scope, normalize: preferences, pool: pool, choose: choose };
 })(window);
 
-/* BEGIN MODULE 29/29: src/ui-main.js | sha256:cd707b0a7b42479f88194e05cbb31556f5211594b355a641fdec4b34154ebdb0 */
+/* BEGIN MODULE 29/29: src/ui-main.js | sha256:15caaae58f359fdd4809e9e213a642bb77e3e6a08886131624420707c95888f6 */
 // ST美化管理主界面与控制器 v4.0
 // 基于穿搭管理 v14.5b 架构，对接 ST 真实主题 API
 // 功能：读取ST主题列表、一键切换、预览截图、分类标签、收藏、排序、批量操作
@@ -17610,7 +17868,7 @@
     var IMG_QUALITY = 0.8;
     var FAB_ID = 'tm-fab-main';
 
-    var TM_VERSION = options.version || '4.7.1';
+    var TM_VERSION = options.version || '4.8.0';
     var storageApi = null;
     var imageToolsApi = null;
     var imageLoaderApi = null;
@@ -20311,6 +20569,69 @@
 
     // ── UI 状态 ───────────────────────────────────────────────
     var curCat = '__all__';
+    var themeTagFilter='', themeTagGroup='';
+    function themeTags(item){
+        return Array.from(new Set((Array.isArray(item.meta.tags)?item.meta.tags:[]).map(function(t){return String(t).trim();}).filter(Boolean)));
+    }
+    function orderedThemeTags(d,tags){
+        var remaining=new Set(tags);
+        return (Array.isArray(d.themeTagOrder)?d.themeTagOrder:[]).filter(function(t){return remaining.delete(t);})
+            .concat(Array.from(remaining).sort(function(a,b){return a.localeCompare(b,'zh-CN');}));
+    }
+    function renderThemeTags(d,view){
+        var bar=document.getElementById('tm-theme-tags');
+        if (!bar) return;
+        if (curCat!==themeTagGroup) {themeTagGroup=curCat;themeTagFilter='';}
+        var tags=new Set();
+        view.items.forEach(function(item){
+            var group=view.seriesGroups[view.seriesMembership[item.kind==='pair'?'pair:'+item.pairId:'theme:'+item.themeName]];
+            if (displayCategoryMatches(group ? group.category : item.meta.category,curCat))
+                themeTags(item).forEach(function(t){tags.add(t);});
+        });
+        if (themeTagFilter && themeTagFilter!=='-' && !tags.has(themeTagFilter.slice(1))) themeTagFilter='';
+        function chip(key,label){
+            return '<button type="button" class="tm-catbtn'+(themeTagFilter===key?' on':'')+'" data-theme-tag="'+esc(key)+'">'+esc(label)+'</button>';
+        }
+        var html=chip('','全部')+chip('-','无标签')+orderedThemeTags(d,tags).map(function(t){return chip('+'+t,t);}).join('');
+        if (bar._tagsHtml!==html) {
+            bar.innerHTML=html;bar._tagsHtml=html;
+            var active=bar.querySelector('.on');
+            if (active) {
+                var r=active.getBoundingClientRect(), b=bar.getBoundingClientRect();
+                if (r.left<b.left || r.right>b.right) bar.scrollLeft+=r.left-b.left-8;
+            }
+        }
+        bindCatbarMouseScroll(bar);
+        bar.onclick=function(event){
+            var btn=event.target.closest('[data-theme-tag]');
+            if (!btn) return;
+            themeTagFilter=btn.dataset.themeTag;
+            renderGrid();
+        };
+        document.getElementById('tm-edit-theme-tags').onclick=openThemeTags;
+        document.getElementById('tm-edit-theme-groups').onclick=function(){openCatsSheet();};
+    }
+    function openThemeTags(){
+        var d=load(), counts=new Map();
+        buildLibraryView(d).items.forEach(function(item){
+            themeTags(item).forEach(function(t){counts.set(t,(counts.get(t)||0)+1);});
+        });
+        if (!counts.size) return toast('请先编辑美化添加标签，或通过批量管理打标签');
+        return modules.openLibraryTags({names:orderedThemeTags(d,counts.keys()),counts:counts,kind:'美化',
+            createSheet:createSheet,closeSheet:closeSheet,toast:toast,blocked:function(){return avatarRecoveryGateLocked || batchDeleting;},
+            confirm:function(message){return window.confirm(message);},filter:themeTagFilter,render:renderGrid,
+            commit:async function(order,from,to){
+                var current=load(), next=from ? JSON.parse(JSON.stringify(current)) : Object.assign({},current);
+                next.themeTagOrder=order;
+                if (from) buildLibraryView(current).items.forEach(function(item){
+                    var tags=themeTags(item);
+                    if (tags.includes(from)) getItemMetaForWrite(next,item).tags=modules.replaceLibraryTag(tags,from,to);
+                });
+                await save(next);
+                if (from && themeTagFilter==='+'+from) themeTagFilter=to?'+'+to:'';
+            }});
+    }
+
     var batchMode = false;
     var batchSelected = new Set();
     var batchDeleting = false;
@@ -22421,9 +22742,11 @@
             '<button class="tm-sort-chip" data-sort="import-desc">导入时间倒序</button>' +
             '</div>' +
             '<div class="tm-category-nav" id="tm-category-nav" style="display:none">' +
+            '<button class="tm-filter-edit" type="button" id="tm-edit-theme-groups" aria-label="管理美化分组">分组 <i class="fa-solid fa-pen"></i></button>' +
             '<div class="tm-catbar" id="tm-catbar"></div>' +
             '<button type="button" class="tm-category-expand" id="tm-category-expand" aria-expanded="false" aria-controls="tm-category-panel" title="展开全部分类" aria-label="展开全部分类"><i class="fa-solid fa-chevron-down"></i></button>' +
             '</div><div class="tm-category-panel" id="tm-category-panel" hidden></div>' +
+            '<div class="tm-category-nav"><button type="button" class="tm-filter-edit" id="tm-edit-theme-tags" aria-label="管理美化标签">标签 <i class="fa-solid fa-pen"></i></button><div class="tm-catbar" id="tm-theme-tags"></div></div>' +
             '<div class="tm-batch-area" id="tm-batch-area"></div>' +
             '<div class="tm-grid-area" id="tm-grid-area"><div class="tm-loading"><i class="fa-solid fa-spinner"></i><span>正在读取主题列表…</span></div></div>';
         var avatarManagerEnabled = isAvatarManagerEnabled();
@@ -22756,6 +23079,7 @@
         catbar.innerHTML = html;
         function selectCategory(category) {
             curCat = category;
+            themeTagFilter='';
             categoryPanelOpen = false;
             categoryCreateOpen = false;
             renderCatbar();
@@ -22839,7 +23163,7 @@
                 tags.push(tag);
             });
         });
-        return tags.sort(function (a, b) { return a.localeCompare(b, 'zh-CN'); });
+        return orderedThemeTags(data||load(),tags);
     }
 
     function buildDisclosureHtml(id, title, icon, content) {
@@ -23534,7 +23858,7 @@
         var d = load();
         var mode = d.sortMode || 'name';
         var requiresLayout = effects.forceFull || effects.layout || effects.category || effects.name ||
-            (effects.searchable && !!searchQuery) ||
+            (effects.searchable && (!!searchQuery || !!themeTagFilter)) ||
             (effects.starred && mode === 'starred') ||
             (effects.recent && mode === 'recent') ||
             (effects.freq && mode === 'freq');
@@ -23606,11 +23930,16 @@
         var batchArea = document.getElementById('tm-batch-area');
         var d = load();
         var view = buildLibraryView(d);
+        renderThemeTags(d,view);
         var curTheme = getCurrentThemeName();
         captureSeriesScrollPositions(area);
         applyGridCardSize(d.gridCardSize);
 
         var sortedItems = sortItems(view.items, d.sortMode || 'name', d, view);
+        if (themeTagFilter) sortedItems=sortedItems.filter(function(item){
+            var tags=themeTags(item);
+            return themeTagFilter==='-' ? !tags.length : tags.includes(themeTagFilter.slice(1));
+        });
         var layout = buildSeriesLayoutUnits(d, sortedItems, curCat, searchQuery, view);
         if (d.seriesOrderMode === 'series-first' || d.seriesOrderMode === 'single-first') {
             var seriesFirst = d.seriesOrderMode === 'series-first';
@@ -23663,7 +23992,7 @@
 
         if (list.length === 0) {
             area.innerHTML = inventoryWarning + '<div class="tm-grid"></div><div class="tm-empty"><i class="fa-solid fa-palette"></i><span>' +
-                (searchQuery ? '没有匹配「' + esc(searchQuery) + '」的主题' : (curCat !== '__all__' ? '该分类暂无主题' : (themeListLoadError || '没有找到主题，请点击底栏刷新按钮'))) +
+                (searchQuery ? '没有匹配「' + esc(searchQuery) + '」的主题' : (themeTagFilter ? '没有符合分组和标签的美化' : curCat !== '__all__' ? '该分类暂无主题' : (themeListLoadError || '没有找到主题，请点击底栏刷新按钮'))) +
                 '</span></div>';
             renderedCardsByKey = Object.create(null);
             renderedActiveItemKey = '';
@@ -26588,7 +26917,7 @@
         });
         sheet.querySelector('#tm-clear-all-annotations').addEventListener('click', function () {
             if (!confirm('确定清空所有标注数据（分类、标签、截图）？\n主题文件本身不受影响。')) return;
-            var dd = load(); dd.themeMeta = Object.create(null); dd.categories = []; curCat = '__all__';
+            var dd = load(); dd.themeMeta = Object.create(null); dd.categories = []; dd.themeTagOrder=[]; curCat = '__all__';
             if (pairsApi) {
                 var pairState = pairsApi.ensureMutableState(dd);
                 Object.keys(pairState.pairs).forEach(function (id) {
@@ -26912,7 +27241,7 @@
 
 /* Theme Manager single-file startup */
 (function () {
-    var TM_VERSION = "4.7.1-localfix.9";
+    var TM_VERSION = "4.8.0";
 
     async function start() {
         var modules = window.ThemeMgrModules || {};

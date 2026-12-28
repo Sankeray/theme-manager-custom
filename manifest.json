@@ -1,7 +1,7 @@
 {
-    "display_name": "美化管理 v4.7.1-localfix.9（定制版）",
-    "version": "4.7.1-localfix.9",
+    "display_name": "美化管理 v4.8.0（定制版）",
+    "version": "4.8.0",
     "author": "wenshui",
     "js": "index.js",
-    "description": "拖动排序头像分组、标签和系列成员，筛选时支持一键展开完整系列。"
+    "description": "美化与头像分组、标签双层筛选，标签拖动排序、合并及失效头像关联清理。"
 }
